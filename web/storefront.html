@@ -1,0 +1,264 @@
+<meta charset="UTF-8" />
+<title>Inkwell — Storefront</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,900;1,400&family=Literata:opsz,wght@7..72,400;7..72,500&family=Courier+Prime:wght@400;700&family=Public+Sans:wght@400;500;600;700&display=swap"
+  rel="stylesheet"
+/>
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="storefront.css" />
+
+<div class="storefront" data-reading-theme="paper">
+  <header id="storefront-header" class="storefront-header">
+    <div class="header-left">
+      <a href="storefront.html" class="brand-mark">Inkwell</a>
+    </div>
+    <div class="header-center">
+      <input type="search" id="search-input" placeholder="Search titles, authors, tags" />
+    </div>
+    <a href="index.html" class="header-tagline">
+      <span class="header-tagline-title">Inkwell Studios</span>
+      <span class="header-tagline-sub">a place where you can bring your stories to life using AI built for story writing</span>
+    </a>
+    <nav class="header-right">
+      <a href="storefront.html" class="nav-pill nav-pill-current">Browse</a>
+      <a href="arena.html" class="nav-pill">Arena</a>
+      <a href="index.html" class="nav-pill">Write Studio</a>
+      <div id="notification-bell-wrap" class="notification-bell-wrap" hidden>
+        <button type="button" id="notification-bell-btn" class="notification-bell-btn" aria-haspopup="true" aria-expanded="false">
+          <span aria-hidden="true">&#128276;</span>
+          <span id="notification-unread-badge" class="notification-unread-badge" hidden>0</span>
+          <span class="sr-only">Notifications</span>
+        </button>
+        <div id="notification-panel" class="notification-panel" hidden>
+          <div class="notification-panel-head">Notifications</div>
+          <div id="notification-list" class="notification-list"></div>
+        </div>
+      </div>
+      <span id="reader-status">
+        <button id="reader-signin-btn" class="nav-pill nav-pill-signin">Sign In</button>
+      </span>
+    </nav>
+  </header>
+  <p id="checkout-banner" class="status-banner" hidden></p>
+
+  <div id="reader-auth-panel" class="reader-auth-panel auth-card" hidden>
+    <div id="reader-auth-session-card" class="auth-session-card" hidden>
+      <div class="auth-session-label">Signed in as</div>
+      <div id="reader-auth-session-name" class="auth-session-name"></div>
+      <div id="reader-auth-session-meta" class="auth-session-meta"></div>
+      <div class="auth-session-actions">
+        <button type="button" id="reader-auth-session-continue" class="btn btn-primary">Continue to Inkwell</button>
+        <button type="button" id="reader-auth-session-signout" class="btn btn-outline">Sign Out</button>
+      </div>
+    </div>
+
+    <div id="reader-auth-form-card">
+      <div class="auth-tabs" role="tablist">
+        <button type="button" id="reader-auth-tab-signin" class="auth-tab active" role="tab" aria-selected="true">Log In</button>
+        <button type="button" id="reader-auth-tab-signup" class="auth-tab" role="tab" aria-selected="false">Sign Up</button>
+      </div>
+      <form id="reader-auth-form">
+        <label id="reader-auth-name-field" class="signup-only" hidden>
+          Display name
+          <input type="text" id="reader-auth-name" placeholder="Jordan A." autocomplete="name" />
+        </label>
+        <label>
+          Email
+          <input type="email" id="reader-email" placeholder="you@example.com" required />
+        </label>
+        <label>
+          Password
+          <input type="password" id="reader-password" placeholder="••••••••" required minlength="6" />
+        </label>
+        <label id="reader-auth-confirm-field" class="signup-only" hidden>
+          Confirm password
+          <input type="password" id="reader-auth-confirm" placeholder="Repeat password" autocomplete="new-password" />
+        </label>
+        <div id="reader-auth-role-picker" class="role-picker signup-only" hidden>
+          <button type="button" id="reader-auth-role-reader" class="role-option active" data-role="reader">I'm a Reader</button>
+          <button type="button" id="reader-auth-role-writer" class="role-option" data-role="writer">I'm a Writer</button>
+        </div>
+        <p id="reader-auth-error" class="error" role="alert"></p>
+        <button type="submit" id="reader-auth-submit" class="btn btn-primary">Log In</button>
+        <p id="reader-auth-note" class="auth-note">Demo accounts: priya.n@mail.com / marcus.t@mail.com etc, password &quot;inkwell123&quot; — or sign up fresh.</p>
+      </form>
+    </div>
+
+    <p class="auth-back-link"><button type="button" id="reader-auth-close" class="link-button" style="margin-top:0;">&larr; Back to Browse</button></p>
+    <p class="auth-disclaimer">Prototype accounts — sign-in is real (Supabase Auth), but this is still an early build. Expect rough edges.</p>
+  </div>
+
+  <div id="reader-profile-panel" class="reader-profile-panel" hidden>
+    <h2>Tell us what you like to read</h2>
+    <form id="reader-profile-form">
+      <label>
+        Favorite genres <span class="optional">(comma-separated)</span>
+        <input type="text" id="profile-genres" placeholder="fantasy, romance, litRPG" />
+      </label>
+      <label>
+        Preferred pacing
+        <select id="profile-pacing">
+          <option value="slow_burn">Slow burn</option>
+          <option value="steady" selected>Steady</option>
+          <option value="fast_paced">Fast paced</option>
+        </select>
+      </label>
+      <label>
+        Preferred length
+        <select id="profile-length">
+          <option value="short_story">Short stories</option>
+          <option value="novel">Novels</option>
+          <option value="serial" selected>Serials</option>
+        </select>
+      </label>
+      <label>
+        Content comfort
+        <select id="profile-content">
+          <option value="light">Light</option>
+          <option value="moderate" selected>Moderate</option>
+          <option value="dark_ok">Dark themes okay</option>
+        </select>
+      </label>
+      <button type="submit" class="btn btn-primary">Save preferences</button>
+    </form>
+  </div>
+
+  <main id="shelves-view" class="shelves-view">
+    <div id="shelves-container"></div>
+
+    <section class="pricing-section" id="pricing-section">
+      <h2>Write with Inkwell</h2>
+      <p class="pricing-subhead">
+        Every plan pairs you with AI agents that draft, proofread, and publish from your story bible — larger plans
+        unlock longer chapters and sharper agents.
+      </p>
+      <div class="pricing-grid">
+        <div class="pricing-card">
+          <div>
+            <div class="pricing-card-name">Quill</div>
+            <div class="pricing-card-price">$6.30/mo</div>
+            <div class="pricing-card-words">2,500 words / chapter</div>
+          </div>
+          <div class="pricing-card-note">Standard AI agents</div>
+          <a href="index.html?subscribe=quill" class="pricing-card-btn">Subscribe</a>
+        </div>
+        <div class="pricing-card">
+          <div>
+            <div class="pricing-card-name">Folio</div>
+            <div class="pricing-card-price">$13.30/mo</div>
+            <div class="pricing-card-words">5,000 words / chapter</div>
+          </div>
+          <div class="pricing-card-note">Standard AI agents</div>
+          <a href="index.html?subscribe=folio" class="pricing-card-btn">Subscribe</a>
+        </div>
+        <div class="pricing-card">
+          <div>
+            <div class="pricing-card-name">Imprint</div>
+            <div class="pricing-card-price">$27.30/mo</div>
+            <div class="pricing-card-words">7,500 words / chapter</div>
+          </div>
+          <div class="pricing-card-note">Premium AI agents — deeper creative range</div>
+          <a href="index.html?subscribe=imprint" class="pricing-card-btn">Subscribe</a>
+        </div>
+        <div class="pricing-card pricing-card-featured">
+          <div>
+            <div class="pricing-card-name">Dynasty</div>
+            <div class="pricing-card-price">$55.30/mo</div>
+            <div class="pricing-card-words">10,000 words / chapter</div>
+          </div>
+          <div class="pricing-card-note">Premium AI agents — deeper creative range</div>
+          <a href="index.html?subscribe=dynasty" class="pricing-card-btn">Subscribe</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <main id="reader-view" class="reader-view" hidden>
+    <!-- Reader.dc.html's own minimal header -- logo + back-to-book link --
+         replaces the shelves/book header (search, tagline, nav pills) while
+         a chapter is open, same as the mockup: Reader.dc.html has none of
+         that chrome. -->
+    <header class="reader-header">
+      <a href="storefront.html" class="brand-mark">Inkwell</a>
+      <a id="reader-back-link" href="storefront.html" class="reader-back-link">&larr; </a>
+    </header>
+
+    <div class="reader-utility-row">
+      <button id="back-to-shelves" class="link-button">&larr; Back to shelves</button>
+      <div class="reader-commerce">
+        <button id="unlock-btn" class="theme-btn" hidden>Unlock chapter</button>
+        <button id="follow-btn" class="theme-btn" hidden aria-pressed="false">Follow author</button>
+        <button id="donate-btn" class="theme-btn">Donate to writer</button>
+      </div>
+      <div class="reader-controls" role="group" aria-label="Reading preferences">
+        <div class="control-group">
+          <span class="control-label">Theme</span>
+          <button id="theme-paper" class="theme-btn" data-theme="paper" aria-pressed="true">Paper</button>
+          <button id="theme-night" class="theme-btn" data-theme="night" aria-pressed="false">Night</button>
+        </div>
+        <div class="control-group">
+          <span class="control-label">Size</span>
+          <button id="font-smaller" class="theme-btn" aria-label="Decrease font size">A-</button>
+          <button id="font-larger" class="theme-btn" aria-label="Increase font size">A+</button>
+        </div>
+        <div class="control-group">
+          <span class="control-label">Width</span>
+          <button id="width-narrower" class="theme-btn" aria-label="Narrower reading column">&#8250;&#8249;</button>
+          <button id="width-wider" class="theme-btn" aria-label="Wider reading column">&#8249;&#8250;</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="reader-progress" class="reader-progress">
+      <span id="reader-progress-label" class="reader-progress-label"></span>
+      <div class="reader-progress-track">
+        <div id="reader-progress-fill" class="reader-progress-fill"></div>
+      </div>
+    </div>
+    <div class="reader-body">
+      <article id="chapter-content" class="chapter-content"></article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <span>&copy; Inkwell — a home for stories, written together with AI.</span>
+    <a href="terms.html">Terms</a>
+    <a href="privacy.html">Privacy</a>
+    <a href="refunds.html">Refunds</a>
+  </footer>
+
+  <!-- The Bookseller -- reader-facing AI assistant (design_handoff_inkwell_platform
+       README: "a floating chat bubble, bottom-right, closed by default, on every
+       reader-facing browsing page"). Wired to the real, already-live
+       /api/reader-ai/chat (see storefront.js) -- not present while a chapter is
+       open (els.readerView), toggled alongside that view in storefront.js. -->
+  <div id="bookseller-widget">
+    <button type="button" id="bookseller-toggle" class="bookseller-toggle">Bookseller</button>
+    <div id="bookseller-panel" class="bookseller-panel" hidden>
+      <div class="bookseller-head">
+        <div>
+          <p class="bookseller-title">The Bookseller</p>
+          <p class="bookseller-sub">Reading assistant</p>
+        </div>
+        <button type="button" id="bookseller-close" class="chat-toggle-btn" aria-label="Close">&times;</button>
+      </div>
+      <div id="bookseller-log" class="bookseller-log">
+        <div class="bookseller-bubble bookseller-bubble-assistant">Ask me what to read next, or what a series is about.</div>
+      </div>
+      <div class="bookseller-composer">
+        <input type="text" id="bookseller-input" placeholder="Ask about a book or genre..." autocomplete="off" />
+        <button type="button" id="bookseller-send" class="btn btn-primary">Send</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script type="module" src="storefront.js"></script>
+<script type="module">
+  import { initThemePicker } from './theme.js';
+  initThemePicker();
+</script>

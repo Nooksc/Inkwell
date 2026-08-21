@@ -1,0 +1,268 @@
+/* Book detail page (Book.dc.html). Reuses storefront.css's poster-cover /
+   rating-bar / star-input / book-reviews-list classes for visual consistency
+   with the reader view's own rating widget -- only the layout scaffolding
+   specific to this page lives here. */
+
+.book-page-main {
+  max-width: 1100px;
+}
+
+.book-detail[hidden] {
+  display: none;
+}
+
+.book-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 220px) 1fr;
+  gap: 32px;
+  margin: 20px 0 36px;
+}
+
+.book-hero-cover {
+  width: 100%;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.book-hero-info {
+  min-width: 0;
+}
+
+.book-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 30px;
+  color: var(--ink-text);
+  margin: 0 0 12px;
+}
+
+.book-hero-pills {
+  margin: 0 0 16px;
+}
+
+.book-premise {
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--ink-text);
+  max-width: 600px;
+  margin: 0 0 20px;
+}
+
+.book-hero-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.book-section-heading {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 20px;
+  color: var(--ink-text);
+  margin: 0 0 14px;
+}
+
+/* Mockup's "Reviews" heading sits much closer to the average-rating line
+   below it (4px) than "Chapters" sits to its list (14px) -- the two
+   headings share .book-section-heading for everything else, so only the
+   bottom margin needs a narrower override here. */
+.book-section-heading-tight {
+  margin-bottom: 4px;
+}
+
+.book-chapter-list {
+  border: 1px solid var(--ink-border);
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 48px;
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.book-chapter-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--ink-border);
+  text-decoration: none;
+  color: var(--ink-text);
+  font-family: var(--font-ui);
+  font-size: 13px;
+}
+
+.book-chapter-row:last-child {
+  border-bottom: none;
+}
+
+.book-chapter-row:hover {
+  color: var(--gold-foil);
+}
+
+.book-chapter-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-text-dim);
+}
+
+.rating-average-row {
+  font-size: 12px;
+  color: var(--ink-text-dim);
+  margin-bottom: 16px;
+}
+
+/* Sign-in prompt (mockup Book.dc.html: "Sign in to rate or review this
+   book." with only the "Sign in" word as a link, the rest plain muted
+   text) -- replaces the earlier whole-line-is-a-link treatment. */
+.review-signin-note {
+  font-size: 12px;
+  color: var(--ink-text-dim);
+  line-height: 1.6;
+}
+
+.rating-signin-link {
+  color: var(--gold-foil);
+  text-decoration: none;
+}
+
+.rating-signin-link:hover {
+  text-decoration: underline;
+}
+
+/* Hint line under the star row (mockup literal: font-size 11px, margin-top
+   4px in its own doc's plain-flow layout; the parent here is a 10px-gap
+   flex column instead, so no extra margin is needed to land at roughly the
+   same visual distance from the star row). */
+.rating-hint {
+  font-size: 11px;
+  color: var(--ink-text-dim);
+}
+
+/* Inline validation message for the written-review submit (mockup literal
+   color, distinct from --red-pencil which is the brand action red). */
+.form-error {
+  font-size: 12px;
+  color: #e08585;
+  min-height: 15px;
+}
+
+#book-reviews-list {
+  margin-bottom: 28px;
+}
+
+/* Boxed review cards (Book.dc.html): reviewer name + date on one line, gold
+   stars, then body -- replaces the plain <ul>/<li> meta-line list this page
+   used to render. */
+.book-reviews-list {
+  list-style: none;
+  margin: 0 0 28px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.book-review {
+  background: var(--midnight-ink-raised);
+  border: 1px solid var(--ink-border);
+  border-radius: 8px;
+  padding: 16px 18px;
+}
+
+.book-review-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.book-review-name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--ink-text);
+}
+
+.book-review-date {
+  font-size: 11px;
+  color: var(--ink-text-dim);
+}
+
+.book-review-stars {
+  color: var(--gold-foil);
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+
+.book-review-body {
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--ink-text);
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* "Add a review" card. */
+.add-review-card {
+  background: var(--midnight-ink-raised);
+  border: 1px solid var(--ink-border);
+  border-radius: 8px;
+  padding: 20px;
+  max-width: 520px;
+}
+
+.add-review-heading {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--ink-text);
+  margin-bottom: 12px;
+}
+
+.add-review-card .rating-widget {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.add-review-card .review-form {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.add-review-card .review-form textarea {
+  /* Mockup textarea sits on the page's base surface (var(--bg)), not the
+     raised card surface -- storefront.css's shared .review-form textarea
+     rule uses --midnight-ink-raised (shared with the reader-view widget),
+     so override just for this card to get the mockup's inset contrast. */
+  background: var(--midnight-ink);
+  border-radius: 6px;
+  padding: 9px 12px;
+}
+
+.add-review-card .star-input {
+  gap: 4px;
+}
+
+.add-review-card .star-btn {
+  font-size: 20px;
+  color: var(--ink-border-strong);
+}
+
+.add-review-card .star-btn-filled,
+.add-review-card .star-btn:hover {
+  color: var(--gold-foil);
+}
+
+@media (max-width: 40rem) {
+  .book-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .book-hero-cover {
+    max-width: 220px;
+  }
+}

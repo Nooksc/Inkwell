@@ -1,0 +1,1605 @@
+.storefront {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.storefront-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 14px 32px;
+  background: var(--midnight-ink-raised);
+  border-bottom: 1px solid var(--ink-border);
+}
+
+.header-left,
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.header-center {
+  flex: 1;
+  max-width: 26rem;
+  position: relative;
+}
+
+#search-input {
+  width: 100%;
+  background: var(--midnight-ink);
+  color: var(--ink-text);
+  border: 1px solid var(--ink-border-strong);
+  border-radius: 999px;
+  padding: 9px 16px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  outline: none;
+}
+
+/* Live search dropdown (mockup: typing shows up to ~6 matches under the
+   input while the shelves/page underneath stay visible -- unlike the old
+   behavior of blowing away the whole shelves view). Mounted by
+   catalog.js's mountSearchDropdown() into #search-input's parent
+   (.header-center), present in the header of every storefront/shelf page. */
+.search-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  background: var(--midnight-ink-raised);
+  border: 1px solid var(--ink-border-strong);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+  z-index: 60;
+}
+
+.search-result {
+  display: block;
+  text-decoration: none;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--ink-border);
+}
+
+.search-result:last-child {
+  border-bottom: none;
+}
+
+.search-result-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-text);
+}
+
+.search-result-meta {
+  font-size: 11px;
+  color: var(--ink-text-dim);
+  margin-top: 2px;
+}
+
+/* "Inkwell Studios" tagline link, between the search box and the nav pills. */
+.header-tagline {
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  max-width: 240px;
+  flex-shrink: 0;
+}
+
+.header-tagline-title {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--ink-text);
+}
+
+.header-tagline-sub {
+  font-size: 11px;
+  color: var(--ink-text-dim);
+  line-height: 1.35;
+}
+
+/* Header nav controls, styled to actually look clickable (a bordered pill)
+   rather than a plain red underlined link -- .link-button (style.css) never
+   resets text-decoration, so an <a class="link-button"> shows the browser's
+   default underline, which read as "just a link" rather than a button. */
+.nav-pill {
+  display: inline-flex;
+  align-items: center;
+  color: var(--ink-text);
+  background: var(--midnight-ink);
+  border: 1px solid var(--ink-border-strong);
+  border-radius: 999px;
+  padding: 0.35rem 0.9rem;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.12s ease, color 0.12s ease;
+}
+
+.nav-pill:hover {
+  border-color: var(--red-pencil);
+  color: var(--red-pencil);
+}
+
+/* Same [hidden]-vs-author-rule fix as .bookseller-panel/.reader-view/etc.
+   below: .nav-pill sets display: inline-flex unconditionally, which beats
+   the UA stylesheet's [hidden]{display:none}, so #bookseller-btn's hidden
+   attribute (toggled via show()/hide() in storefront.js) was silently
+   ignored and the button stayed visible before sign-in. */
+.nav-pill[hidden] {
+  display: none;
+}
+
+/* "Browse" pill's current-page indicator: red border on the storefront page
+   itself, plain border everywhere else. */
+.nav-pill-current {
+  border-color: var(--red-pencil);
+}
+
+/* Filled red "Sign In" pill. */
+.nav-pill-signin {
+  background: var(--red-pencil);
+  border-color: var(--red-pencil);
+  color: #fff;
+  font-weight: 700;
+  padding: 0.35rem 1.1rem;
+}
+
+.nav-pill-signin:hover {
+  border-color: var(--red-pencil);
+  color: #fff;
+  opacity: 0.92;
+}
+
+/* Notification bell: same [hidden]-vs-unconditional-display gotcha as
+   .nav-pill[hidden] above -- .notification-bell-wrap and the unread badge
+   both set an unconditional display, so each needs its own [hidden] override. */
+.notification-bell-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.notification-bell-wrap[hidden] {
+  display: none;
+}
+
+.notification-bell-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  background: var(--midnight-ink);
+  border: 1px solid var(--ink-border-strong);
+  border-radius: 999px;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: border-color 0.12s ease;
+}
+
+.notification-bell-btn:hover {
+  border-color: var(--red-pencil);
+}
+
+.notification-unread-badge {
+  position: absolute;
+  top: -0.3rem;
+  right: -0.3rem;
+  min-width: 1.1rem;
+  height: 1.1rem;
+  padding: 0 0.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--red-pencil);
+  color: #fff;
+  border-radius: 999px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  font-family: var(--font-ui);
+}
+
+.notification-unread-badge[hidden] {
+  display: none;
+}
+
+.notification-panel {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  width: 20rem;
+  max-height: 24rem;
+  overflow-y: auto;
+  background: var(--midnight-ink-raised);
+  border: 1px solid var(--ink-border);
+  border-radius: 0.5rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  z-index: 20;
+}
+
+.notification-panel[hidden] {
+  display: none;
+}
+
+.notification-panel-head {
+  padding: 0.7rem 0.9rem;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: var(--ink-text);
+  border-bottom: 1px solid var(--ink-border);
+}
+
+.notification-item {
+  display: block;
+  padding: 0.65rem 0.9rem;
+  border-bottom: 1px solid var(--ink-border);
+  text-decoration: none;
+  color: var(--ink-text);
+}
+
+.notification-item:last-child {
+  border-bottom: none;
+}
+
+.notification-item:hover {
+  background: var(--midnight-ink);
+}
+
+.notification-item-unread {
+  background: color-mix(in srgb, var(--red-pencil) 8%, transparent);
+}
+
+.notification-item-title {
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.notification-item-meta {
+  font-size: 0.72rem;
+  color: var(--ink-text-dim);
+  margin-top: 0.15rem;
+}
+
+.notification-empty-note {
+  padding: 1rem 0.9rem;
+  font-size: 0.8rem;
+  color: var(--ink-text-dim);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* .reader-auth-panel picks up card colors/border/radius/padding from the
+   shared .auth-card class (style.css) now -- matches Account.dc.html's
+   sign-in/sign-up look instead of the old cream manuscript-paper dropdown.
+   .reader-profile-panel (the reading-preferences quiz) is unrelated to
+   auth and keeps its own look. */
+.reader-profile-panel {
+  background: var(--manuscript-paper);
+  color: #23201a;
+  padding: 1.5rem;
+  margin: 1rem 1.5rem;
+  border-radius: 0.5rem;
+}
+
+.reader-auth-panel {
+  margin: 1rem 1.5rem;
+}
+
+#reader-profile-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  max-width: 26rem;
+}
+
+.shelves-view {
+  padding: 1.5rem;
+}
+
+/* --- Shelves (storefront.dc.html lineup: Continue Reading, Hot & Trending,
+   Browse by Genre, Recommended for You, Recently Updated, Full Catalogue) --
+   poster-card based per the redesign, replacing the old dense list-row
+   layout. Shared card builders live in catalog.js so these classes are also
+   used, unmodified, by the six standalone shelf pages
+   (continue-reading/trending/genres/recommended/recently-updated/
+   catalogue.html). */
+
+.shelf-section {
+  margin-bottom: 3.25rem;
+}
+
+.shelf-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.shelf-head h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.375rem;
+  color: var(--ink-text);
+  margin: 0;
+}
+
+.shelf-head-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.shelf-count {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-text-dim);
+}
+
+.shelf-more-link {
+  font-family: var(--font-ui);
+  text-decoration: none;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--gold-foil);
+}
+
+.shelf-more-link:hover {
+  color: var(--gold-foil-light);
+}
+
+/* Horizontal-scroll row, used by every shelf on the storefront page itself
+   (the dedicated pages use .catalogue-grid or .continue-list instead, since
+   a full page has room to wrap rather than scroll). */
+.shelf-scroll {
+  display: flex;
+  gap: 1.25rem;
+  overflow-x: auto;
+  padding-bottom: 0.6rem;
+}
+
+.shelf-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+
+.shelf-scroll::-webkit-scrollbar-thumb {
+  background: var(--ink-border-strong);
+  border-radius: 999px;
+}
+
+/* Full-page grid for catalogue/trending/recommended/recently-updated/
+   genres.html and the storefront's own Full Catalogue section. */
+.catalogue-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 20px;
+}
+
+.poster-card {
+  display: block;
+  width: 168px;
+  flex-shrink: 0;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.12s ease;
+}
+
+.poster-card:hover {
+  transform: translateY(-3px);
+}
+
+/* Grid contexts (.catalogue-grid) want the card to fill its cell rather than
+   carry a fixed shelf-scroll width. */
+.catalogue-grid .poster-card {
+  width: auto;
+}
+
+.poster-cover {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  border: 1px dashed var(--ink-border-strong);
+  border-radius: 6px;
+  background: var(--midnight-ink-raised);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-text-dim);
+  font-size: 11px;
+  overflow: hidden;
+}
+
+.poster-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.poster-title {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--ink-text);
+  line-height: 1.35;
+  margin-top: 9px;
+}
+
+.poster-meta {
+  font-size: 12px;
+  color: var(--ink-text-dim);
+  margin-top: 2px;
+}
+
+/* Used by recently-updated.html to show recency instead of the default
+   word/chapter meta -- gold trust-signal treatment, since "how recently" is
+   the one fact that shelf exists to surface. */
+.poster-meta-highlight {
+  color: var(--gold-foil);
+}
+
+.poster-pills {
+  display: flex;
+  gap: 6px;
+  margin-top: 7px;
+  flex-wrap: wrap;
+}
+
+.poster-pill {
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--ink-text);
+  border: 1px solid var(--ink-border-strong);
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+
+.poster-pill-rating {
+  color: var(--gold-foil);
+  border-color: var(--gold-foil);
+}
+
+/* Ranked poster card (Hot & Trending): a big mono-font rank number sits to
+   the left of the regular poster card body. */
+.poster-card-ranked {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  width: 168px;
+  flex-shrink: 0;
+}
+
+.catalogue-grid .poster-card-ranked {
+  width: auto;
+}
+
+.poster-rank {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 34px;
+  color: var(--red-pencil);
+  line-height: 0.8;
+  flex-shrink: 0;
+}
+
+.poster-card-body {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Continue Reading: wide row card with a progress bar, not a poster --
+   distinct enough (progress state, not a browse decision) that reusing the
+   poster-card shape would bury the one fact this shelf exists to show. */
+.continue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 640px;
+}
+
+.continue-card {
+  display: flex;
+  gap: 14px;
+  text-decoration: none;
+  color: inherit;
+  background: var(--midnight-ink-raised);
+  border: 1px solid var(--gold-foil-light);
+  border-radius: 8px;
+  padding: 12px;
+  width: 320px;
+  flex-shrink: 0;
+  transition: border-color 0.12s ease;
+}
+
+.continue-list .continue-card {
+  width: auto;
+}
+
+.continue-card:hover {
+  border-color: var(--gold-foil);
+}
+
+.continue-cover {
+  width: 70px;
+  flex-shrink: 0;
+}
+
+.continue-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.continue-progress-track {
+  height: 4px;
+  background: var(--ink-border);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 8px 0 6px;
+}
+
+.continue-progress-fill {
+  height: 100%;
+  background: var(--red-pencil);
+}
+
+.continue-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-text-dim);
+}
+
+/* Browse by Genre: plain tile grid, no cover slot -- a genre is a category,
+   not a book. */
+.genre-tile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.genre-tile {
+  display: block;
+  text-decoration: none;
+  background: var(--midnight-ink-raised);
+  border: 1px solid var(--ink-border);
+  border-radius: 8px;
+  padding: 16px 18px;
+  transition: border-color 0.12s ease;
+}
+
+.genre-tile:hover {
+  border-color: var(--red-pencil);
+}
+
+.genre-tile-name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--ink-text);
+}
+
+.empty-note {
+  color: var(--ink-text-dim);
+  font-style: italic;
+}
+
+/* Full Catalogue's "Load more titles" button (Storefront.dc.html: below the
+   grid, distinct from the shelf-head "More ->" link above it -- the mockup
+   keeps both). Styled as a link since it just navigates to catalogue.html,
+   matching the mockup's goToCatalogue behavior rather than paginating in
+   place. */
+.load-more-row {
+  margin-top: 24px;
+}
+
+.load-more-btn {
+  display: inline-block;
+  cursor: pointer;
+  text-decoration: none;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-text);
+  background: none;
+  border: 1px solid var(--ink-border-strong);
+  border-radius: 6px;
+  padding: 10px 20px;
+}
+
+/* "Write with Inkwell" pricing section (Storefront.dc.html, storefront.html
+   only -- the tier cards, not a reusable shelf shape). */
+.pricing-section {
+  border-top: 1px solid var(--ink-border);
+  padding-top: 44px;
+}
+
+.pricing-section h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 26px;
+  color: var(--ink-text);
+  margin: 0 0 8px;
+}
+
+.pricing-subhead {
+  font-size: 14px;
+  color: var(--ink-text-dim);
+  margin: 0 0 28px;
+  max-width: 600px;
+  line-height: 1.6;
+}
+
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.pricing-card {
+  background: var(--midnight-ink-raised);
+  border: 1px solid var(--ink-border);
+  border-radius: 8px;
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pricing-card-featured {
+  border-color: var(--gold-foil);
+}
+
+.pricing-card-name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 19px;
+  color: var(--ink-text);
+}
+
+.pricing-card-price {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  color: var(--ink-text-dim);
+  margin-top: 2px;
+}
+
+.pricing-card-words {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink-text);
+  margin-top: 6px;
+}
+
+.pricing-card-note {
+  font-size: 12px;
+  color: var(--ink-text-dim);
+  flex: 1;
+  line-height: 1.5;
+}
+
+.pricing-card-featured .pricing-card-note {
+  color: var(--gold-foil);
+}
+
+.pricing-card-btn {
+  text-decoration: none;
+  text-align: left;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-text);
+  background: transparent;
+  border: 1px solid var(--ink-border-strong);
+  border-radius: 6px;
+  padding: 9px 14px;
+}
+
+.pricing-card-featured .pricing-card-btn {
+  color: #16223a;
+  background: var(--gold-foil);
+  border-color: var(--gold-foil);
+}
+
+/* Site footer -- Storefront.dc.html only; the six dedicated shelf-page
+   mockups have no footer of their own. Now also carries the terms/privacy/
+   refunds links (see web/terms.html etc.) -- flex-wrapped so it still reads
+   fine if the copyright line and the three links don't fit on one row. */
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px 18px;
+  border-top: 1px solid var(--ink-border);
+  padding: 28px 32px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--ink-text-dim);
+}
+
+.site-footer a {
+  color: var(--ink-text-dim);
+  text-decoration: none;
+}
+
+.site-footer a:hover {
+  color: var(--ink-text);
+}
+
+/* --- Standalone shelf pages (continue-reading/trending/genres/recommended/
+   recently-updated/catalogue.html): shared page-shell chrome. */
+
+.shelf-page-main {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 36px 32px 90px;
+}
+
+.shelf-page-back {
+  text-decoration: none;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-text-dim);
+}
+
+.shelf-page-back:hover {
+  color: var(--ink-text);
+}
+
+.shelf-page-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0.75rem 0 1.5rem;
+}
+
+.shelf-page-header h1 {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 28px;
+  color: var(--ink-text);
+  margin: 0;
+}
+
+.shelf-page-subhead {
+  font-size: 13px;
+  color: var(--ink-text-dim);
+  margin: 0 0 24px;
+  line-height: 1.6;
+}
+
+/* Continue-Reading.dc.html is the one shelf-page header followed by a
+   subhead paragraph instead of a title/count row -- tighten the h1's bottom
+   margin to the mockup's 6px so the subhead sits close under the title
+   (the count-row pages want the full 24px gap straight to the grid). */
+.shelf-page-header.has-subhead {
+  margin: 0.75rem 0 0.375rem;
+}
+
+/* Genres.dc.html's dedicated grid: minmax(160px,1fr) gap 12px -- distinct
+   from the storefront's own condensed "Browse by Genre" preview
+   (.genre-tile-grid, minmax(180px,1fr)). */
+.genre-page-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+/* Trending.dc.html's dedicated grid: minmax(150px,1fr) gap 24px, 30px rank
+   digits -- distinct from the storefront's own condensed "Hot & Trending"
+   preview row (44px ranks in a horizontal scroll). */
+.trending-page-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 24px;
+}
+
+.trending-page-grid .poster-rank {
+  font-size: 30px;
+}
+
+/* The Bookseller (reader agent) -- a floating chat bubble, bottom-right,
+   closed by default (design_handoff_inkwell_platform README), not the docked
+   full-height side panel an earlier pass here used. Wired to the real
+   /api/reader-ai/chat in storefront.js -- the panel being closed by default
+   on every browsing page is the exposure control (that endpoint is already
+   rate-limited/spend-capped server-side), opening it is the reader's own
+   action. #bookseller-widget is toggled hidden/shown alongside the reader
+   view in storefront.js so it never appears while a chapter is open. */
+#bookseller-widget {
+  position: fixed;
+  z-index: 70;
+  bottom: 22px;
+  right: 22px;
+}
+
+.bookseller-toggle {
+  background: var(--red-pencil);
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 12px 18px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.bookseller-panel {
+  position: fixed;
+  bottom: 78px;
+  right: 22px;
+  z-index: 70;
+  width: min(320px, calc(100vw - 44px));
+  max-height: 440px;
+  display: flex;
+  flex-direction: column;
+  background: var(--midnight-ink-raised);
+  border: 1px solid var(--ink-border-strong);
+  border-radius: 10px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+
+/* Same [hidden]-vs-author-rule fix as .screen (style.css) and .reader-view
+   above: an author rule setting `display` always beats the UA stylesheet's
+   [hidden]{display:none}, so the Close button's hide() call was silently
+   doing nothing -- the panel stayed on screen regardless. */
+.bookseller-panel[hidden] {
+  display: none;
+}
+
+.bookseller-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--ink-border);
+}
+
+.bookseller-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--ink-text);
+  margin: 0;
+}
+
+.bookseller-sub {
+  font-size: 11px;
+  color: var(--ink-text-dim);
+  margin: 2px 0 0;
+}
+
+.bookseller-log {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 300px;
+}
+
+.bookseller-bubble {
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.5rem;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.bookseller-bubble-user {
+  align-self: flex-end;
+  background: var(--red-pencil);
+  color: #fff;
+  max-width: 85%;
+}
+
+.bookseller-bubble-assistant {
+  align-self: flex-start;
+  background: var(--midnight-ink);
+  border: 1px solid var(--ink-border-strong);
+  color: var(--ink-text);
+}
+
+.bookseller-bubble-notice {
+  border-color: var(--red-pencil);
+  color: var(--ink-text-dim);
+}
+
+.bookseller-composer {
+  display: flex;
+  gap: 8px;
+  padding: 14px;
+  border-top: 1px solid var(--ink-border);
+}
+
+.bookseller-composer input {
+  flex: 1;
+  min-width: 0;
+  background: var(--midnight-ink);
+  color: var(--ink-text);
+  border: 1px solid var(--ink-border-strong);
+  border-radius: 999px;
+  padding: 9px 14px;
+  font-size: 12px;
+  outline: none;
+}
+
+.bookseller-composer .btn {
+  font-size: 12px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 40rem) {
+  #bookseller-widget {
+    bottom: 14px;
+    right: 14px;
+  }
+
+  .bookseller-panel {
+    bottom: 66px;
+    right: 14px;
+  }
+}
+
+/* Locked chapter. Shown in place of prose when chapter_content_for_viewer()
+   returns null -- the reader sees the chapter exists and what it costs them to
+   read, never a word of it. */
+.chapter-locked {
+  border: 1px solid var(--gold-foil);
+  border-radius: 0.5rem;
+  padding: 1.5rem;
+  margin-top: 1.5rem;
+  background: rgba(201, 162, 75, 0.07);
+}
+
+.chapter-locked-title {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  color: var(--gold-foil);
+  margin: 0 0 0.5rem;
+}
+
+.chapter-locked p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+/* Paper mode inverts the surrounding surface, so the lock panel has to follow
+   or it reads as a dark hole in the middle of the page. */
+.storefront[data-reading-theme='paper'] .chapter-locked p {
+  color: #4a4436;
+}
+
+
+/* Coins-OR-Stripe unlock offered inside the lock panel itself (see
+   supabase/migrations/0021_coin_unlocks.sql) -- sits below the existing
+   word-count line, not replacing the toolbar's Stripe "Unlock chapter" btn. */
+.chapter-locked-coins {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-top: 1rem !important;
+}
+
+.coin-unlock-btn {
+  border-color: var(--gold-foil);
+  color: var(--gold-foil);
+}
+
+.coin-unlock-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.chapter-locked-coins-balance {
+  font-size: 0.8rem;
+  color: var(--ink-text-dim);
+}
+
+.storefront[data-reading-theme='paper'] .chapter-locked-coins-balance {
+  color: #6b6350;
+}
+
+/* Reader view */
+
+.reader-view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Same fix as .screen[hidden] in style.css: an author rule that sets
+   `display` for a class beats the UA stylesheet's [hidden]{display:none}
+   rule regardless of the hidden DOM property, so hide()/show() on this
+   element had no visual effect -- the reader view stayed permanently
+   stacked over the shelves view from first load, and "Back to shelves"
+   could never actually leave it once entered. */
+.reader-view[hidden] {
+  display: none;
+}
+
+/* Reader.dc.html's own header: logo + "← {{book.title}}" back link, shown
+   in place of the shelves/book header (search, tagline, nav pills) while a
+   chapter is open -- swapped in/out by openManuscript()/backToShelves in
+   storefront.js. */
+.reader-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 32px;
+  background: var(--midnight-ink-raised);
+  border-bottom: 1px solid var(--ink-border);
+}
+
+.reader-back-link {
+  text-decoration: none;
+  font-size: 13px;
+  color: var(--ink-text-dim);
+}
+
+.reader-back-link:hover {
+  color: var(--gold-foil);
+}
+
+/* Everything the mockup's Reader page doesn't have (commerce actions, the
+   theme/size/width reading-prefs cluster) lives in this slim secondary row
+   below the mockup-matching header instead of the header itself, so real
+   functionality (unlock, follow, donate, reading prefs) isn't lost, just
+   de-emphasized relative to the mockup-faithful chrome above it. */
+.reader-utility-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 1.5rem;
+  border-bottom: 1px solid var(--ink-border);
+  flex-wrap: wrap;
+}
+
+/* Commerce actions are kept visually separate from reading controls -- they're
+   the only buttons here that spend money, so they shouldn't sit in the same
+   cluster as font size and theme. */
+.reader-commerce {
+  display: flex;
+  gap: 0.4rem;
+}
+
+/* Research finding (Scribble Hub's mistake): splitting the theme toggle from
+   the font controls into separate menus makes both hard to discover. Keep every
+   reading preference in one labelled cluster. */
+.reader-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-left: 1.25rem;
+  border-left: 1px solid var(--ink-border);
+}
+
+.control-group {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.control-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--ink-text-dim);
+  margin-right: 0.15rem;
+}
+
+.theme-btn {
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  background: var(--midnight-ink-raised);
+  color: var(--ink-text);
+  border: 1px solid var(--ink-border-strong);
+  border-radius: 0.3rem;
+  padding: 0.3rem 0.6rem;
+  cursor: pointer;
+}
+
+.theme-btn[aria-pressed='true'] {
+  border-color: var(--gold-foil);
+  color: var(--gold-foil);
+}
+
+/* Progress bar (Reader.dc.html): "Chapter X of Y", updated on every
+   selectChapter() call. Sits between the toolbar and the chapter body so it
+   reads as part of the reader view's header. */
+.reader-progress {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 1.5rem;
+  border-bottom: 1px solid var(--ink-border);
+}
+
+.reader-progress-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-text-dim);
+}
+
+.reader-progress-track {
+  width: 100%;
+  max-width: 300px;
+  height: 4px;
+  background: var(--ink-border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.reader-progress-fill {
+  height: 100%;
+  background: var(--red-pencil);
+  transition: width 0.2s ease;
+}
+
+.rating-widget {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+/* Same [hidden]-vs-author-rule specificity collision style.css already
+   documents and fixes for .screen: an author rule setting `display` always
+   beats the UA stylesheet's [hidden]{display:none}, so hide()/show() in
+   storefront.js (toggling the hidden attribute) silently did nothing without
+   this override. Without it, a signed-out reader sees a fully rendered star
+   widget and expanded review form. */
+.rating-widget[hidden] {
+  display: none;
+}
+
+.star-input {
+  display: flex;
+  gap: 0.1rem;
+}
+
+.star-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 1.15rem;
+  line-height: 1;
+  color: #333b4d;
+  cursor: pointer;
+}
+
+.star-btn:hover {
+  color: var(--gold-foil);
+}
+
+.star-btn-filled {
+  color: var(--gold-foil);
+}
+
+.review-form {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  flex-basis: 100%;
+}
+
+/* See .rating-widget[hidden] above -- same fix, otherwise the review
+   textarea/button stay permanently expanded regardless of the toggle. */
+.review-form[hidden] {
+  display: none;
+}
+
+.review-form textarea {
+  flex: 1;
+  min-width: 14rem;
+  background: var(--midnight-ink-raised);
+  color: var(--ink-text);
+  border: 1px solid var(--ink-border-strong);
+  font-size: 0.82rem;
+  font-family: var(--font-ui);
+  resize: vertical;
+}
+
+.review-form .btn {
+  font-size: 0.82rem;
+  padding: 0.5rem 0.85rem;
+}
+
+/* .book-reviews-list / .book-review* base rules live in book.css now --
+   book.html is the only page with a book-level reviews list (Reader.dc.html
+   has none, see .reader-body below). */
+
+.reader-body {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+/* No persistent chapter-list sidebar (Reader.dc.html has none) -- the
+   reading pane is the sole column; see renderChapterNav's "Chapter list"
+   link back to book.html for how a reader jumps to another chapter. */
+
+/* The scroll gutter. Stays dark in both themes so the paper surface below reads
+   as a *page* sitting on a desk rather than a full-bleed wall of text -- this is
+   what lets the measure be capped without leaving an awkward empty band. */
+.chapter-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 2rem 1.5rem 6rem;
+  background: #090b11;
+}
+
+/* Measure: every long-form platform researched (Substack, Medium, Royal Road's
+   user-set ~70% width) lands at 60-75 characters per line. Uncapped, this column
+   ran past 1000px.
+
+   --reading-measure is an absolute px width for the *text* column, computed in
+   storefront.js from the real font metrics (see the comment there for why px and
+   not `ch`). The 7rem added here is the horizontal padding below: `box-sizing:
+   border-box` is global, so max-width would otherwise swallow the padding and
+   narrow the actual text.
+
+   Deliberately NOT transitioned. Animating max-width reflows every line of the
+   chapter on each frame, and because the measure is recomputed whenever prefs or
+   fonts change, overlapping transitions left one permanently mid-flight -- the
+   column never reached its target width. Width is a discrete preference; it
+   should snap. */
+.chapter-page {
+  max-width: calc(var(--reading-measure, 34rem) + 7rem);
+  margin: 0 auto;
+  padding: 3.5rem 3.5rem 4rem;
+  border-radius: 2px;
+  /* Reading-surface text: Literata (--font-body), matching v5-Foundation's
+     default body serif. Fraunces (--font-display) stays reserved
+     for the wordmark/headings, not long-form prose. */
+  font-family: var(--font-body);
+  font-size: var(--reading-font-size, 18px);
+  line-height: 1.7;
+}
+
+/* Real paragraphs, not pre-wrap: vertical spacing between paragraphs has to be
+   controllable independently of line-height, and no first-line indent (print
+   convention that reads as an accident on screen). */
+.chapter-page p {
+  margin: 0 0 1.35em;
+}
+
+.chapter-page p:last-child {
+  margin-bottom: 0;
+}
+
+/* Every comparable platform (Royal Road, Wattpad, ScribbleHub, Tapas) puts
+   prev/next controls at the end of the chapter itself -- without this a
+   reader is forced back to the sidebar after every single chapter. */
+.chapter-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(90, 83, 68, 0.22);
+}
+
+.storefront[data-reading-theme='night'] .chapter-nav {
+  border-top-color: #1c2230;
+}
+
+.chapter-nav-btn {
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: none;
+  border: 1px solid var(--red-pencil);
+  color: var(--red-pencil);
+  border-radius: 0.3rem;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.chapter-nav-btn:hover:not(:disabled) {
+  background: var(--red-pencil);
+  color: #fff;
+}
+
+.chapter-nav-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+  border-color: currentColor;
+}
+
+/* Middle "Chapter list" link back to book.html -- Reader.dc.html's plain,
+   unstyled center link between Previous and Next. */
+.chapter-nav-list-link {
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  color: var(--ink-text-dim);
+  text-decoration: none;
+  align-self: center;
+}
+
+.chapter-nav-list-link:hover {
+  color: var(--gold-foil);
+}
+
+/* Filled "Next" while more chapters remain -- mockup renders every Next as a
+   clickable-looking control; only the very last chapter (chapter-nav-btn-
+   raised, below) swaps to the raised/no-disable link back to the book page. */
+.chapter-nav-btn-primary {
+  background: var(--red-pencil);
+  color: #fff;
+}
+
+.chapter-nav-btn-primary:hover {
+  background: #952722;
+  color: #fff;
+}
+
+/* Last chapter: "Next →" turns into an always-clickable link back to the
+   book page (mockup: background var(--raised)) instead of disabling. */
+.chapter-nav-btn-raised {
+  display: inline-flex;
+  align-items: center;
+  background: var(--midnight-ink-raised);
+  border-color: var(--ink-border-strong);
+  color: var(--ink-text);
+  text-decoration: none;
+}
+
+.chapter-nav-btn-raised:hover {
+  border-color: var(--gold-foil);
+  color: var(--gold-foil);
+}
+
+/* Reader.dc.html centers both the caption and the heading -- the heading is
+   the BOOK title, not the chapter's own title/number (renderChapterBody in
+   storefront.js). */
+.chapter-heading {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.5em;
+  line-height: 1.25;
+  text-align: center;
+  margin: 0 0 2.25rem;
+}
+
+.chapter-caption {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-align: center;
+  opacity: 0.72;
+  margin: 0 0 0.4rem;
+}
+
+/* Scene break. Chosen over a drop cap: it marks structure without interrupting
+   the reading rhythm, and it's a signature touch neither Substack nor Medium has. */
+.scene-break {
+  border: none;
+  margin: 2.25rem auto;
+  width: 100%;
+  text-align: center;
+  overflow: visible;
+}
+
+.scene-break::before {
+  content: '❧';
+  font-family: var(--font-display);
+  font-size: 0.9em;
+  opacity: 0.5;
+}
+
+/* Reading themes -- applied on the .storefront wrapper via data attribute.
+   Only the page surface changes; the gutter stays dark in both. */
+
+.storefront[data-reading-theme='paper'] .chapter-page {
+  background: var(--manuscript-paper);
+  color: #23201a;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5), 0 18px 50px rgba(0, 0, 0, 0.45);
+}
+
+.storefront[data-reading-theme='paper'] .chapter-caption {
+  color: #5a5344;
+}
+
+.storefront[data-reading-theme='night'] .chapter-page {
+  background: #05060a;
+  color: #c9cdd6;
+  box-shadow: none;
+}
+
+.storefront[data-reading-theme='night'] .chapter-caption {
+  color: var(--ink-text-dim);
+}
+
+/* Chapter comments. UI font throughout (--font-ui), not --font-body -- this
+   sits inside .chapter-page, which sets the reading font for chapter prose,
+   but comments are UI chrome, not manuscript text, same reasoning
+   .chapter-nav-btn already applies. */
+.chapter-comments {
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(90, 83, 68, 0.22);
+  font-family: var(--font-ui);
+}
+
+.storefront[data-reading-theme='night'] .chapter-comments {
+  border-top-color: #1c2230;
+}
+
+.comments-heading {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.05rem;
+  margin: 0 0 1rem;
+}
+
+.comment-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.comment-textarea {
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.4rem;
+  border: 1px solid var(--ink-border-strong);
+  background: var(--midnight-ink-raised);
+  color: var(--ink-text);
+  resize: vertical;
+}
+
+.storefront[data-reading-theme='paper'] .comment-textarea {
+  background: #fff;
+  color: #23201a;
+  border-color: rgba(90, 83, 68, 0.35);
+}
+
+.comment-form .btn {
+  align-self: flex-start;
+}
+
+.comment-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.comment-item {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid rgba(90, 83, 68, 0.15);
+}
+
+.storefront[data-reading-theme='night'] .comment-item {
+  border-bottom-color: #1c2230;
+}
+
+.comment-item:last-child {
+  border-bottom: none;
+}
+
+.comment-item-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin-bottom: 0.25rem;
+}
+
+.comment-item-name {
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.comment-item-date {
+  font-size: 0.72rem;
+  opacity: 0.65;
+}
+
+.comment-item-body {
+  font-size: 0.85rem;
+  line-height: 1.55;
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+/* Responsive. Nothing above this point assumed a viewport narrower than a
+   laptop -- these rules only change how it reflows below that, not what
+   anything looks like on desktop. */
+
+@media (max-width: 40rem) {
+  .storefront-header {
+    flex-wrap: wrap;
+    row-gap: 0.6rem;
+    padding: 0.75rem 1rem;
+  }
+
+  .header-center {
+    order: 1;
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .shelves-view {
+    padding: 1rem;
+  }
+
+  .reader-auth-panel,
+  .reader-profile-panel {
+    margin: 1rem;
+    padding: 1.25rem;
+  }
+
+  .reader-header {
+    padding: 0.75rem 1rem;
+  }
+
+  .reader-utility-row {
+    flex-wrap: wrap;
+    row-gap: 0.6rem;
+    padding: 0.75rem 1rem;
+  }
+
+  /* The left border reads as a divider between two things sitting side by
+     side -- once reading-controls wraps onto its own line under commerce,
+     a stray vertical rule with nothing to its left just looks like a bug. */
+  .reader-controls {
+    padding-left: 0;
+    border-left: none;
+    flex-wrap: wrap;
+  }
+
+  .chapter-content {
+    padding: 1.25rem 0.75rem 4rem;
+  }
+
+  /* The 60-83 character measure this project tuned for desktop reading
+     literally cannot fit a phone viewport at a legible font size -- past
+     this width the column just fills the available space instead, with a
+     modest gutter instead of the desktop 3.5rem margins. Matches the
+     reduced padding here (1rem each side = 2rem, replacing the desktop
+     comment's "+7rem"). */
+  .chapter-page {
+    max-width: 100%;
+    padding: 1.75rem 1rem 2.5rem;
+  }
+}

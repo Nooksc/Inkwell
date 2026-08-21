@@ -1,0 +1,11 @@
+{
+  "name": "inkwell-studio",
+  "compatibility_date": "2026-07-28",
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "directory": "./",
+    "not_found_handling": "404-page"
+  }
+}

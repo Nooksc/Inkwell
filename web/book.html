@@ -1,0 +1,93 @@
+<meta charset="UTF-8" />
+<title>Inkwell — Book</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,900;1,400&family=Literata:opsz,wght@7..72,400;7..72,500&family=Courier+Prime:wght@400;700&family=Public+Sans:wght@400;500;600;700&display=swap"
+  rel="stylesheet"
+/>
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="storefront.css" />
+<link rel="stylesheet" href="book.css" />
+
+<div class="storefront">
+  <header class="storefront-header">
+    <div class="header-left">
+      <a href="storefront.html" class="brand-mark">Inkwell</a>
+    </div>
+    <div class="header-center">
+      <input type="search" id="search-input" placeholder="Search titles, authors, tags" />
+    </div>
+    <a href="index.html" class="header-tagline">
+      <span class="header-tagline-title">Inkwell Studios</span>
+      <span class="header-tagline-sub">a place where you can bring your stories to life using AI built for story writing</span>
+    </a>
+    <nav class="header-right">
+      <a href="storefront.html" class="nav-pill">Browse</a>
+      <a href="arena.html" class="nav-pill">Arena</a>
+      <a href="index.html" class="nav-pill">Write Studio</a>
+      <span id="reader-status">
+        <a href="account.html" id="reader-signin-btn" class="nav-pill nav-pill-signin">Sign In</a>
+      </span>
+    </nav>
+  </header>
+
+  <main class="shelf-page-main book-page-main">
+    <a href="storefront.html" class="shelf-page-back">&larr; Back to Browse</a>
+
+    <div id="book-loading" class="empty-note">Loading…</div>
+
+    <div id="book-detail" class="book-detail" hidden>
+      <div class="book-hero">
+        <div id="book-cover" class="poster-cover book-hero-cover">Cover</div>
+        <div class="book-hero-info">
+          <h1 id="book-title" class="book-title"></h1>
+          <div id="book-tags" class="poster-pills book-hero-pills"></div>
+          <p id="book-premise" class="book-premise"></p>
+          <div class="book-hero-actions">
+            <a id="book-start-reading" href="#" class="btn btn-primary">Start Reading</a>
+            <a href="arena.html" class="btn btn-outline">See ranking in Arena</a>
+          </div>
+        </div>
+      </div>
+
+      <h2 id="chapters-heading" class="book-section-heading">Chapters</h2>
+      <div id="book-chapter-list" class="book-chapter-list"></div>
+
+      <h2 class="book-section-heading book-section-heading-tight">Reviews</h2>
+      <div id="rating-average-row" class="rating-average-row"></div>
+      <ul id="book-reviews-list" class="book-reviews-list"></ul>
+
+      <div id="rating-widget-card" class="add-review-card">
+        <div id="rating-widget" class="rating-widget" hidden>
+          <div class="add-review-heading">Rate this book</div>
+          <div id="star-input" class="star-input" role="radiogroup" aria-label="Your rating">
+            <button type="button" class="star-btn" data-value="1" aria-label="1 star">&#9733;</button>
+            <button type="button" class="star-btn" data-value="2" aria-label="2 stars">&#9733;</button>
+            <button type="button" class="star-btn" data-value="3" aria-label="3 stars">&#9733;</button>
+            <button type="button" class="star-btn" data-value="4" aria-label="4 stars">&#9733;</button>
+            <button type="button" class="star-btn" data-value="5" aria-label="5 stars">&#9733;</button>
+          </div>
+          <div class="rating-hint">Your star click saves right away — one rating per reader per book.</div>
+          <div class="add-review-heading">Write a review — optional</div>
+          <form id="review-form" class="review-form">
+            <textarea id="review-text" rows="3" placeholder="What did you think?"></textarea>
+            <div id="review-error" class="form-error"></div>
+            <button type="submit" class="btn btn-primary">Post Review</button>
+          </form>
+        </div>
+        <div id="rating-signin-note" class="review-signin-note" hidden>
+          <a href="storefront.html" class="rating-signin-link">Sign in</a> to rate or review this book.
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="config.js"></script>
+<script type="module" src="book.js"></script>
+<script type="module">
+  import { initThemePicker } from './theme.js';
+  initThemePicker();
+</script>

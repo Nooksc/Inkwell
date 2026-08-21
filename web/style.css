@@ -1,0 +1,1718 @@
+:root {
+  /* Redesign tokens (design_handoff_inkwell_platform "static site handoff"
+     bundle -- the real HTML/CSS/JS replacement for the earlier .dc.html
+     mockup format -- web/styles.css's :root, the default theme). This
+     explicitly reverts the brief v5-Foundation palette swap: the user chose
+     this bundle's colors over v5-Foundation's when the two conflicted (red
+     as primary action color again, not gold-as-primary; gold reserved for
+     ratings/Arena/hover accents, matching this bundle's --accent-hover).
+     Variable names are unchanged across all these passes on purpose -- every
+     file that already references these picks up each new look without
+     needing to be touched individually. */
+  --midnight-ink: #101a2e;
+  --midnight-ink-raised: #16223a;
+  --manuscript-paper: #f4ecd8;
+  --manuscript-paper-dim: #e8dfc7;
+  --red-pencil: #b3312c;
+  --gold-foil: #c9a24b;
+  --gold-foil-light: #e6d38f;
+  --ink-text: #f4ecd8;
+  --ink-text-dim: #b0a894;
+
+  --ink-border: #24314f;
+  --ink-border-strong: #33436b;
+
+  --font-display: 'Fraunces', serif;
+  --font-mono: 'Courier Prime', monospace;
+  --font-ui: 'Public Sans', sans-serif;
+  /* Bundle's default reading/manuscript body font is Source Serif 4 again,
+     not Literata -- kept distinct from --font-ui on purpose: UI chrome
+     (buttons, labels, nav) stays on Public Sans for legibility at small
+     sizes, while --font-body is what the theme picker's "Font" option
+     actually swaps (long-form reading text -- manuscript prose, book
+     descriptions, chapter content). Courier Prime (--font-mono) is
+     untouched and still used for numeric/mono UI chrome (word counts,
+     chapter numbers, tier badges). */
+  --font-body: 'Source Serif 4', serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--midnight-ink);
+  color: var(--ink-text);
+  /* Default body font is now --font-body (Literata) per the v5-Foundation redesign.
+     Most UI chrome elements (buttons, nav, form controls) set their own
+     font-family: var(--font-ui) explicitly and are unaffected -- this only
+     changes elements that don't specify a font of their own. */
+  font-family: var(--font-body);
+}
+
+.screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+
+/* Author rules and the UA stylesheet's [hidden] rule have equal specificity,
+   so without this, `.hidden = true` (app.js's show()/hide()) has no visual
+   effect on any .screen -- the old screen stays stacked above the new one
+   instead of disappearing. This was silently breaking every screen
+   transition (sign-in, sign-out, onboarding -> studio). */
+.screen[hidden] {
+  display: none;
+}
+
+/* Account.dc.html card look: raised navy panel, not the old cream
+   manuscript-paper card -- matches the sign-in/sign-up redesign. Still
+   backs the onboarding "new manuscript" card (same class), which keeps
+   that screen visually consistent with the auth screen it follows. */
+.auth-card {
+  width: 100%;
+  max-width: 26rem;
+  background: var(--midnight-ink-raised);
+  color: var(--ink-text);
+  border: 1px solid var(--ink-border);
+  border-radius: 0.625rem;
+  padding: 1.75rem;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+}
+
+.brand {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 2rem;
+  margin: 0 0 0.25rem;
+  color: var(--ink-text);
+}
+
+/* Account.dc.html: "Inkwell" sits above the card as a plain 26px Fraunces-900
+   link back to Browse, not a heading inside the card. Used by the auth
+   screens only -- the studio/storefront header wordmark is .brand-mark. */
+.auth-wordmark {
+  display: block;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1.625rem;
+  color: var(--ink-text);
+  text-decoration: none;
+  margin-bottom: 1.75rem;
+}
+
+.auth-wordmark:hover {
+  color: var(--gold-foil);
+}
+
+/* Signed-in confirmation card (Account.dc.html lines 26-36): shown instead of
+   the login/signup card when a session already exists on load. */
+.auth-session-card {
+  text-align: center;
+}
+
+.auth-session-label {
+  font-size: 0.8125rem;
+  color: var(--ink-text-dim);
+  margin-bottom: 0.375rem;
+}
+
+.auth-session-name {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 1.125rem;
+  color: var(--ink-text);
+  margin-bottom: 0.25rem;
+}
+
+.auth-session-meta {
+  font-size: 0.75rem;
+  color: var(--ink-text-dim);
+  margin-bottom: 1.25rem;
+}
+
+.auth-session-actions {
+  display: flex;
+  gap: 0.625rem;
+  justify-content: center;
+}
+
+/* Exclusive Reader/Writer role picker, signup mode only (Account.dc.html
+   lines 75-79). Gold-highlighted when selected, matching roleOptions'
+   bg/border logic in the mockup's Component. */
+.role-picker {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.role-option {
+  flex: 1;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding: 9px;
+  border-radius: 0.35rem;
+  border: 1px solid var(--ink-border-strong);
+  background: transparent;
+  color: var(--ink-text);
+}
+
+.role-option.active {
+  background: rgba(230, 211, 143, 0.15);
+  border-color: var(--gold-foil-light);
+}
+
+/* Same [hidden]-vs-author-rule specificity gotcha as .screen[hidden] above:
+   `label{display:flex}` and `.role-picker{display:flex}` are author rules
+   that outrank the UA stylesheet's [hidden]{display:none}, so toggling
+   .hidden on the signup-only display-name/confirm-password labels and the
+   role picker would silently do nothing without this. */
+label[hidden],
+.role-picker[hidden] {
+  display: none;
+}
+
+.auth-back-link {
+  text-align: center;
+  margin-top: 1.125rem;
+}
+
+.auth-back-link a {
+  text-decoration: none;
+  font-size: 0.75rem;
+  color: var(--ink-text-dim);
+}
+
+.auth-disclaimer {
+  font-size: 0.6875rem;
+  color: var(--ink-text-dim);
+  text-align: center;
+  line-height: 1.6;
+  margin-top: 1rem;
+}
+
+#auth-form,
+#reader-auth-form,
+#new-manuscript-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* Writer-Studio.dc.html lines 68-78: the Studio's own sign-in card is a
+   cream panel over the page, distinct from the navy .auth-card used by
+   onboarding and by the storefront's reader auth panel (.reader-auth-panel)
+   -- scoped to #auth-form-card specifically so those other surfaces are
+   untouched. */
+.auth-card-cream {
+  background: #f5eddb;
+  color: #1b1f2a;
+  border: none;
+  border-radius: 8px;
+  padding: 36px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+.auth-cream-headline {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 1.375rem;
+  color: #1b1f2a;
+  margin-bottom: 6px;
+}
+
+.auth-cream-subtitle {
+  font-size: 0.8125rem;
+  color: #3a3a3a;
+  margin-bottom: 1.5rem;
+}
+
+.auth-card-cream label {
+  color: #1b1f2a;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.auth-card-cream input {
+  background: #fff;
+  border: 1px solid #d8cba8;
+  border-radius: 6px;
+  color: #1b1f2a;
+  padding: 10px 12px;
+  font-size: 0.8125rem;
+}
+
+.auth-card-cream input::placeholder {
+  color: #7d8aa6;
+}
+
+.auth-card-cream .error {
+  color: var(--red-pencil);
+}
+
+.auth-cream-submit {
+  width: 100%;
+  background: var(--red-pencil);
+  color: #fff;
+  padding: 12px;
+  font-size: 0.875rem;
+}
+
+/* Pill tab switcher (Log In / Sign Up) used by both the Studio auth screen
+   (index.html/app.js) and the storefront reader auth panel
+   (storefront.html/storefront.js) -- matches Account.dc.html's mode toggle,
+   including its exclusive reader-XOR-writer role picker (see .role-picker
+   below). The role choice only steers which surface a fresh signup lands
+   on -- it doesn't lock the underlying account, which can still pick up a
+   writers row and a readers row independently, same as before. */
+.auth-tabs {
+  display: flex;
+  gap: 6px;
+  background: var(--midnight-ink);
+  border-radius: 999px;
+  padding: 4px;
+  margin-bottom: 1.25rem;
+}
+
+.auth-tab {
+  flex: 1;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  padding: 9px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--ink-text-dim);
+}
+
+.auth-tab.active {
+  background: var(--red-pencil);
+  color: var(--ink-text);
+}
+
+.auth-card input,
+.auth-card textarea,
+.auth-card select {
+  background: var(--midnight-ink);
+  border: 1px solid var(--ink-border-strong);
+  color: var(--ink-text);
+}
+
+.auth-card input::placeholder,
+.auth-card textarea::placeholder {
+  color: var(--ink-text-dim);
+}
+
+.auth-card label {
+  color: var(--ink-text-dim);
+  font-size: 0.75rem;
+}
+
+.auth-card .optional {
+  color: var(--ink-text-dim);
+}
+
+/* Copy explaining the dual-role account model -- appears under both auth
+   forms so neither entry point implies the reader/writer choice is
+   permanent or exclusive. */
+.auth-note {
+  font-size: 0.75rem;
+  color: var(--ink-text-dim);
+  text-align: center;
+  line-height: 1.6;
+  margin: 1rem 0 0;
+}
+
+.auth-note a {
+  color: var(--red-pencil);
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.optional {
+  font-weight: 400;
+  color: #7a7261;
+}
+
+input,
+textarea,
+select {
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid #cfc4a6;
+  border-radius: 0.35rem;
+  background: #fffdf8;
+  color: #23201a;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: 2px solid var(--red-pencil);
+  outline-offset: 1px;
+}
+
+.btn {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 1rem;
+  padding: 0.7rem 1rem;
+  border: none;
+  border-radius: 0.35rem;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: var(--red-pencil);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: #952722;
+}
+
+.btn-outline {
+  background: none;
+  color: var(--ink-text);
+  border: 1px solid var(--ink-border-strong);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.btn-outline:hover {
+  border-color: var(--gold-foil);
+  color: var(--gold-foil);
+}
+
+.link-button {
+  background: none;
+  border: none;
+  color: var(--red-pencil);
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  cursor: pointer;
+  padding: 0;
+  margin-top: 1rem;
+}
+
+/* Account.dc.html uses a softer, distinct rose (#e08585) for error text so it
+   doesn't read as the same red as the primary buttons/links. */
+.error {
+  color: #e08585;
+  font-size: 0.85rem;
+  margin: 0;
+  min-height: 1.1em;
+}
+
+/* Studio shell */
+
+.studio {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  min-height: 100vh;
+  padding: 0;
+}
+
+.studio-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem 1.5rem;
+  background: var(--midnight-ink-raised);
+  border-bottom: 1px solid var(--ink-border);
+}
+
+.header-left,
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.header-left {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Now a link (storefront.html is "home" -- the one page a signed-out visitor
+   can actually browse) rather than static text, so text-decoration/cursor
+   need setting explicitly instead of relying on the <span> defaults. */
+.brand-mark {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 22px;
+  color: var(--ink-text);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.brand-mark:hover {
+  color: var(--gold-foil);
+}
+
+#manuscript-select {
+  background: var(--midnight-ink);
+  color: var(--ink-text);
+  border: 1px solid var(--ink-border-strong);
+}
+
+.tier-badge {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--gold-foil);
+  color: var(--gold-foil);
+  border-radius: 999px;
+}
+
+.view-tabs {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.75rem 1.5rem 0;
+  background: var(--midnight-ink);
+}
+
+.view-tab {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1rem;
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  color: var(--ink-text-dim);
+  padding: 0.6rem 1rem;
+  cursor: pointer;
+}
+
+.view-tab.active {
+  color: var(--ink-text);
+  border-bottom-color: var(--red-pencil);
+}
+
+/* Writer-Studio.dc.html lines 120-122/511-516: all four tabs render
+   identically in one row, each getting the same red-pencil underline when
+   active -- Publish is not visually special-cased despite being a different
+   agent underneath. */
+
+.view-hint {
+  margin: 0;
+  padding: 0.55rem 1.5rem 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--ink-text-dim);
+  background: var(--midnight-ink);
+}
+
+.status-banner {
+  margin: 0;
+  padding: 0.6rem 1.5rem;
+  font-size: 0.85rem;
+  font-family: var(--font-ui);
+  border-bottom: 1px solid var(--ink-border);
+}
+
+.status-banner.success {
+  background: rgba(201, 162, 75, 0.12);
+  color: var(--gold-foil);
+}
+
+.status-banner.info {
+  background: rgba(179, 49, 44, 0.1);
+  color: var(--ink-text);
+}
+
+.studio-body {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+/* Header nav restyled as pills (Writer-Studio.dc.html): red-pencil border on
+   the current page's own pill, plain border on the rest. */
+.header-right .pill {
+  margin-top: 0;
+  border: 1px solid var(--ink-border-strong);
+  border-radius: 999px;
+  padding: 7px 16px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.header-right .pill-active {
+  border-color: var(--red-pencil);
+  color: var(--ink-text);
+}
+
+/* Writer-Studio.dc.html lines 29-35: a centered search input between the
+   wordmark and the "Inkwell Studios" tagline link. Search is display-only for
+   now -- there's no cross-manuscript title/author/tag search endpoint yet, so
+   this is layout parity, not a wired feature. */
+.header-search {
+  flex: 1;
+  max-width: 25rem;
+}
+
+.header-search input {
+  width: 100%;
+  background: var(--midnight-ink);
+  border: 1px solid var(--ink-border-strong);
+  border-radius: 999px;
+  padding: 9px 16px;
+  color: var(--ink-text);
+  font-family: var(--font-ui);
+  font-size: 0.8125rem;
+  outline: none;
+}
+
+.header-studio-link {
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  max-width: 15.5rem;
+  flex-shrink: 0;
+}
+
+.header-studio-link-name {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--ink-text);
+}
+
+.header-studio-link-tagline {
+  font-size: 0.6875rem;
+  color: var(--ink-text-dim);
+  line-height: 1.35;
+}
+
+/* Manuscript picker restyled from a <select> to a pill row of open books,
+   matching the mockup's book-switcher strip under the header. */
+.manuscript-tabs {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 1.5rem;
+  background: var(--midnight-ink-raised);
+  border-bottom: 1px solid var(--ink-border);
+  overflow-x: auto;
+}
+
+.manuscript-pill {
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--ink-border-strong);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-text);
+  white-space: nowrap;
+}
+
+.manuscript-pill.active {
+  background: var(--red-pencil);
+  border-color: var(--red-pencil);
+}
+
+.manuscript-pill.add-book {
+  border-style: dashed;
+  color: var(--ink-text-dim);
+  background: none;
+}
+
+/* Sidebar: title/author/tier under the cover, chapters below. */
+.sidebar-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 1.2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px dashed var(--ink-border);
+}
+
+.sidebar-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.05rem;
+  line-height: 1.3;
+}
+
+.sidebar-author {
+  font-size: 0.75rem;
+  color: var(--ink-text-dim);
+}
+
+.sidebar-tier-pill {
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  color: var(--ink-text);
+  border: 1px solid var(--ink-border-strong);
+  border-radius: 999px;
+  padding: 3px 10px;
+  align-self: flex-start;
+}
+
+.chapters-panel h2 {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  color: var(--gold-foil);
+  margin: 0 0 0.6rem;
+}
+
+.chapter-block-select {
+  width: 100%;
+  font-size: 0.78rem;
+  padding: 5px 8px;
+  margin-bottom: 0.6rem;
+  background: var(--midnight-ink);
+  color: var(--ink-text);
+  border: 1px solid var(--ink-border-strong);
+}
+
+.dashed-btn {
+  cursor: pointer;
+  width: 100%;
+  margin-top: 8px;
+  background: none;
+  border: 1px dashed var(--ink-border-strong);
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-text-dim);
+}
+
+/* Main tab content area (renamed from .manuscript-pane -- still the flexible
+   middle pane between the chapter sidebar and the AI Collaborator). */
+.main-pane {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  border-right: 1px solid var(--ink-border);
+  background: var(--midnight-ink);
+  padding: 1.5rem 1.75rem;
+}
+
+.tab-panel {
+  max-width: 52rem;
+}
+
+.card {
+  background: var(--midnight-ink-raised);
+  border: 1px solid var(--ink-border);
+  border-radius: 0.5rem;
+  padding: 16px 18px;
+  margin-bottom: 20px;
+}
+
+.card-head-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.card-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+.card-help {
+  font-size: 0.75rem;
+  color: var(--ink-text-dim);
+  line-height: 1.6;
+  margin: 0 0 12px;
+}
+
+.mono-note {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-text-dim);
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.05rem;
+  margin: 0 0 6px;
+}
+
+.section-help {
+  font-size: 0.75rem;
+  color: var(--ink-text-dim);
+  line-height: 1.6;
+  margin: 0 0 14px;
+}
+
+/* Genre tag picker */
+.selected-tags {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--ink-border);
+}
+
+.selected-tags:empty {
+  border-bottom: none;
+  padding-bottom: 0;
+  margin-bottom: 0;
+}
+
+.selected-tag {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  background: var(--red-pencil);
+  border: 1px solid var(--red-pencil);
+  border-radius: 999px;
+  padding: 5px 12px 5px 7px;
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+.selected-tag-order {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  background: var(--midnight-ink);
+  color: var(--ink-text);
+  border-radius: 999px;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tag-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tag-group-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-text-dim);
+  margin-bottom: 8px;
+}
+
+.tag-group-tags {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.tag-pill {
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--ink-border-strong);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink-text-dim);
+}
+
+.tag-pill.selected {
+  background: var(--red-pencil);
+  border-color: var(--red-pencil);
+  color: #fff;
+}
+
+/* Story bible boxes */
+.bible-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.bible-box {
+  background: var(--midnight-ink-raised);
+  border: 1px solid var(--ink-border);
+  border-radius: 0.5rem;
+  padding: 14px 16px;
+  cursor: text;
+}
+
+.bible-box.active {
+  border-color: var(--gold-foil-light);
+}
+
+.bible-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.bible-box-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-text-dim);
+}
+
+.bible-box-active-badge {
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--gold-foil-light);
+  border: 1px solid var(--gold-foil-light);
+  border-radius: 999px;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+
+.bible-box textarea {
+  width: 100%;
+  background: transparent;
+  border: none;
+  resize: vertical;
+  outline: none;
+  color: var(--ink-text);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  padding: 0;
+}
+
+.bible-box-status {
+  font-size: 0.65rem;
+  color: var(--ink-text-dim);
+  min-height: 1em;
+  margin-top: 4px;
+}
+
+/* Draft view */
+.brief-card {
+  margin-bottom: 18px;
+}
+
+.field-label {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-text-dim);
+  margin-bottom: 8px;
+}
+
+.brief-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.brief-row input {
+  flex: 1;
+  font-size: 0.82rem;
+}
+
+.draft-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.draft-chapter-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.2rem;
+  margin: 0;
+}
+
+.word-budget-bar {
+  height: 5px;
+  background: var(--ink-border);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+
+.word-budget-fill {
+  height: 100%;
+  background: var(--ink-text);
+  width: 0%;
+}
+
+.word-budget-fill.over {
+  background: var(--red-pencil);
+}
+
+/* Writer-Studio.dc.html line 197: "Mood backdrop" label above the editor. */
+.mood-label {
+  font-size: 0.6875rem;
+  color: var(--gold-foil);
+  margin: 0 0 8px;
+}
+
+.line-editor {
+  background: var(--midnight-ink-raised);
+  border: 1px solid var(--ink-border);
+  border-radius: 0.5rem;
+  padding: 6px;
+  margin-bottom: 10px;
+}
+
+.line-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 4px 8px;
+}
+
+.line-num {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-text-dim);
+  width: 26px;
+  flex-shrink: 0;
+  text-align: right;
+  padding-top: 8px;
+}
+
+.line-row input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--ink-text);
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  line-height: 1.8;
+  padding: 6px 0;
+}
+
+.line-rewrite-btn {
+  cursor: pointer;
+  flex-shrink: 0;
+  background: none;
+  border: 1px solid var(--gold-foil-light);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-family: var(--font-ui);
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--gold-foil-light);
+  margin-top: 4px;
+}
+
+.line-editor-note {
+  font-size: 0.7rem;
+  color: var(--ink-text-dim);
+  line-height: 1.6;
+  margin: 0 0 20px;
+}
+
+.assist-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.assist-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.assist-card-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.88rem;
+  margin-bottom: 4px;
+}
+
+.assist-card-desc {
+  font-size: 0.72rem;
+  color: var(--ink-text-dim);
+  line-height: 1.5;
+}
+
+.assist-card-run {
+  cursor: pointer;
+  align-self: flex-start;
+  background: none;
+  border: 1px solid var(--gold-foil-light);
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--gold-foil-light);
+}
+
+.assist-note {
+  font-size: 0.7rem;
+  color: var(--ink-text-dim);
+  line-height: 1.6;
+}
+
+/* Polish view */
+.agent-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.agent-name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.agent-checks {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--gold-foil);
+  margin: 4px 0 8px;
+}
+
+.agent-what {
+  font-size: 0.74rem;
+  color: var(--ink-text-dim);
+  line-height: 1.55;
+}
+
+.flag-card {
+  background: var(--midnight-ink-raised);
+  border: 1px solid var(--ink-border);
+  border-radius: 0.5rem;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.flag-card-type {
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border-radius: 999px;
+  padding: 3px 9px;
+}
+
+.flag-card-agent {
+  font-size: 0.68rem;
+  color: var(--ink-text-dim);
+}
+
+.flag-card-note {
+  font-size: 0.8rem;
+  color: var(--ink-text);
+  margin-top: 8px;
+  line-height: 1.55;
+}
+
+.flag-card-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.flag-empty {
+  font-size: 0.8rem;
+  color: var(--ink-text-dim);
+  font-style: italic;
+}
+
+/* Publish view */
+.publish-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+.release-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 18px;
+}
+
+.release-grid select {
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+.radio-row {
+  flex-direction: row !important;
+  align-items: center;
+  gap: 8px !important;
+  font-size: 0.78rem !important;
+  color: var(--ink-text) !important;
+  margin: 8px 0 !important;
+}
+
+.radio-row {
+  font-weight: 400 !important;
+}
+
+.checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.checklist li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.checklist-mark {
+  font-family: var(--font-mono);
+}
+
+.checklist-done {
+  color: var(--gold-foil);
+}
+
+.checklist-open {
+  color: var(--ink-text-dim);
+}
+
+.publish-btn-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.browse-preview-card {
+  border-color: var(--gold-foil-light);
+}
+
+.browse-preview-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--gold-foil-light);
+  margin-bottom: 12px;
+}
+
+/* AI Collaborator panel head */
+.chat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  border-bottom: 1px solid var(--ink-border);
+}
+
+.chat-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.chat-subtitle {
+  font-size: 0.68rem;
+  color: var(--gold-foil);
+  margin-top: 2px;
+}
+
+/* Writer-Studio.dc.html lines 328-357: '>'/'<' toggle shrinks the panel from
+   300px to a 58px rail. */
+.chat-toggle-btn {
+  flex-shrink: 0;
+  cursor: pointer;
+  background: none;
+  border: 1px solid var(--ink-border-strong);
+  border-radius: 6px;
+  width: 26px;
+  height: 26px;
+  color: var(--ink-text);
+  font-size: 0.8125rem;
+}
+
+.studio-main.chat-collapsed {
+  flex-basis: 58px;
+  min-width: 58px;
+}
+
+.studio-main.chat-collapsed #chat-head-info,
+.studio-main.chat-collapsed .chat-log,
+.studio-main.chat-collapsed .composer {
+  display: none;
+}
+
+.chapter-sidebar {
+  width: 14rem;
+  overflow-y: auto;
+  padding: 1rem;
+  border-right: 1px solid var(--ink-border);
+}
+
+.cover-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+  margin-bottom: 1.2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px dashed var(--ink-border);
+}
+
+/* 2:3 is the standard book-cover aspect ratio, matching what the storefront
+   card thumbnail uses -- a cover uploaded once should look right in both
+   places without the writer thinking about dimensions. */
+.cover-preview {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 0.3rem;
+  border: 1px solid var(--ink-border-strong);
+}
+
+.cover-placeholder {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 0.75rem;
+  font-style: italic;
+  color: var(--ink-text-dim);
+  background: var(--midnight-ink-raised);
+  border: 1px dashed var(--ink-border-strong);
+  border-radius: 0.3rem;
+}
+
+/* Same cascade gotcha as .screen[hidden] above: the unconditional `display:
+   flex` on .cover-placeholder outranks the UA [hidden]{display:none} rule,
+   so renderCover()'s hide(els.coverPlaceholder) had no visible effect and
+   the placeholder stayed stacked on top of an uploaded cover image. */
+.cover-placeholder[hidden] {
+  display: none;
+}
+
+.cover-upload-btn {
+  width: 100%;
+  font-size: 0.75rem;
+  padding: 0.4rem 0.6rem;
+}
+
+.cover-upload-error {
+  margin: 0;
+  font-size: 0.7rem;
+}
+
+.chapter-sidebar h2 {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  color: var(--gold-foil);
+  margin: 0 0 0.6rem;
+}
+
+.chapter-sidebar ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.chapter-sidebar li {
+  font-size: 0.85rem;
+  color: var(--ink-text-dim);
+  border-bottom: 1px dashed var(--ink-border);
+  padding-bottom: 0.4rem;
+}
+
+.chapter-sidebar .chapter-title {
+  color: var(--ink-text);
+  display: block;
+}
+
+.chapter-sidebar .chapter-meta {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.chapter-sidebar .empty-note {
+  color: var(--ink-text-dim);
+  font-style: italic;
+  font-size: 0.85rem;
+}
+
+.chapter-sidebar li button.chapter-entry {
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
+  font-family: var(--font-ui);
+}
+
+.chapter-sidebar li button.chapter-entry:hover .chapter-title {
+  color: var(--gold-foil);
+}
+
+/* Which chapter is actually open in the manuscript pane. */
+.chapter-sidebar li button.chapter-entry-open .chapter-title {
+  color: var(--gold-foil);
+  font-weight: 600;
+}
+
+.chapter-sidebar li button.chapter-entry-open {
+  border-left: 2px solid var(--gold-foil);
+  padding-left: 0.4rem;
+  margin-left: -0.6rem;
+}
+
+.publish-badge {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.3rem;
+  border-radius: 0.2rem;
+}
+
+.publish-badge.live {
+  color: var(--gold-foil);
+  border: 1px solid var(--gold-foil);
+}
+
+.publish-badge.draft {
+  color: var(--ink-text-dim);
+  border: 1px solid var(--ink-border-strong);
+}
+
+#rating-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+#rating-form label {
+  font-size: 0.78rem;
+  color: var(--ink-text);
+}
+
+#rating-form input[type='text'],
+#rating-form textarea {
+  background: var(--midnight-ink-raised);
+  color: var(--ink-text);
+  border: 1px solid var(--ink-border-strong);
+  font-size: 0.82rem;
+}
+
+/* Three-pane Studio: chapters | manuscript | collaborator. The manuscript is the
+   dominant pane and the chat is deliberately the narrowest of the three -- an
+   equal split makes the assistant feel like the point of the screen, when the
+   book is. Panes are divided by 1px hairlines rather than cards or shadows so it
+   reads as one workspace instead of three stacked widgets. */
+.manuscript-empty {
+  margin: 0;
+  padding: 2rem 1.5rem;
+  color: var(--ink-text-dim);
+  font-style: italic;
+  font-size: 0.9rem;
+}
+
+.manuscript-state {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.manuscript-state-dirty {
+  color: var(--gold-foil);
+}
+
+.manuscript-state-saved {
+  color: #6f9e6f;
+}
+
+.manuscript-state-saving {
+  color: var(--ink-text-dim);
+}
+
+.manuscript-state-error {
+  color: var(--red-pencil);
+}
+
+.manuscript-conflict {
+  margin: 0;
+  padding: 0.7rem 1.5rem;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--ink-text);
+  background: rgba(179, 49, 44, 0.16);
+  border-bottom: 1px solid var(--red-pencil);
+}
+
+.studio-main {
+  flex: 0 0 24rem;
+  min-width: 18rem;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Below roughly a tablet the three panes stop fitting; stack them and let the
+   page scroll rather than crushing the manuscript into a gutter. */
+@media (max-width: 60rem) {
+  .studio-body {
+    flex-direction: column;
+    overflow: auto;
+  }
+
+  .chapter-sidebar,
+  .studio-main {
+    flex: 1 1 auto;
+    width: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--ink-border);
+  }
+
+  /* The header's nav links, manuscript picker, payout/tier badges, and sign
+     out all fit in one row on desktop but not here -- wrap rather than
+     letting them run off-screen or shrink unreadably. */
+  .studio-header {
+    flex-wrap: wrap;
+    row-gap: 0.6rem;
+  }
+
+  .view-tabs {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Phone width: tighten padding that was tuned for a desktop-sized gutter. */
+@media (max-width: 40rem) {
+  .studio-header {
+    padding: 0.75rem 1rem;
+  }
+
+  .view-tabs {
+    padding: 0.6rem 1rem 0;
+  }
+
+  .view-hint {
+    padding: 0.5rem 1rem 0;
+  }
+
+  .chat-log {
+    padding: 1rem;
+  }
+}
+
+.chat-log {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.bubble {
+  /* The chat pane is now the narrowest of the three, so the bubble just fills
+     it rather than needing its own measure cap. */
+  max-width: 100%;
+  padding: 0.9rem 1.1rem;
+  border-radius: 0.5rem;
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+
+/* Writer-Studio.dc.html line 342: user bubble is a muted navy fill with a
+   hairline border, assistant is plain text with no card fill at all -- not
+   the old solid-red-pencil / cream-card pairing. */
+.bubble-user {
+  align-self: flex-end;
+  background: var(--ink-border);
+  border: 1px solid var(--ink-border-strong);
+  color: var(--ink-text);
+  font-family: var(--font-ui);
+}
+
+.bubble-assistant {
+  align-self: flex-start;
+  background: transparent;
+  border: 1px solid var(--ink-border);
+  color: var(--ink-text);
+  font-family: var(--font-ui);
+  line-height: 1.65;
+}
+
+/* What the assistant actually did. Previously the Studio dropped every tool_use
+   block, so a writer had no way to tell that a chapter had been rewritten or
+   published -- the work happened silently. */
+.tool-activity {
+  align-self: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 100%;
+}
+
+.tool-activity-label {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-text-dim);
+  margin-right: 0.15rem;
+}
+
+.tool-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  font-size: 0.72rem;
+  padding: 0.18rem 0.5rem;
+  border: 1px solid var(--ink-border-strong);
+  border-radius: 999px;
+  color: var(--ink-text-dim);
+  background: var(--midnight-ink-raised);
+}
+
+.tool-chip-name {
+  font-weight: 600;
+  color: var(--ink-text);
+}
+
+.tool-chip-detail {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+}
+
+/* Gold for writes to the manuscript, red-pencil for failures -- the two cases
+   a writer most needs to notice at a glance. */
+.tool-chip-mutating {
+  border-color: var(--gold-foil);
+}
+
+.tool-chip-mutating .tool-chip-name {
+  color: var(--gold-foil);
+}
+
+.tool-chip-error {
+  border-color: var(--red-pencil);
+}
+
+.tool-chip-error .tool-chip-name {
+  color: var(--red-pencil);
+}
+
+/* Writer-Studio.dc.html lines 352-354: single-line pill input + red-pencil
+   Send button, not the old textarea + gold-foil button. */
+.composer {
+  display: flex;
+  gap: 0.5rem;
+  padding: 14px;
+  background: var(--midnight-ink-raised);
+  border-top: 1px solid var(--ink-border);
+}
+
+.composer input {
+  flex: 1;
+  min-width: 0;
+  background: var(--midnight-ink);
+  color: var(--ink-text);
+  border: 1px solid var(--ink-border-strong);
+  border-radius: 999px;
+  padding: 9px 14px;
+  font-size: 0.75rem;
+  outline: none;
+}
+
+.composer-send-btn {
+  flex-shrink: 0;
+  background: var(--red-pencil);
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 9px 16px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Legal-page links (terms/privacy/refunds) for pages that don't load
+   storefront.css -- storefront.html already has its own .site-footer rule
+   there (with the links folded into it), so this is named differently on
+   purpose to avoid clashing with that one. */
+.legal-footer {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  padding: 20px 16px 32px;
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+}
+
+.legal-footer a {
+  color: var(--ink-text-dim);
+  text-decoration: none;
+}
+
+.legal-footer a:hover {
+  color: var(--ink-text);
+}
+

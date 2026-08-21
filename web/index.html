@@ -1,0 +1,418 @@
+<meta charset="UTF-8" />
+<title>Inkwell Studio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,900;1,400&family=Literata:opsz,wght@7..72,400;7..72,500&family=Courier+Prime:wght@400;700&family=Public+Sans:wght@400;500;600;700&display=swap"
+  rel="stylesheet"
+/>
+<link rel="stylesheet" href="style.css" />
+<!-- Scoped here rather than in style.css (shared/owned by another pass) --
+     Writer-Studio.dc.html's Generate-chapter loading spinner has no
+     equivalent rule in styles.css yet. Flagged in the handoff report as a
+     candidate to migrate into the shared stylesheet later. -->
+<style>
+  .studio-spinner {
+    width: 14px;
+    height: 14px;
+    border-radius: 999px;
+    border: 2px solid rgba(230, 211, 143, 0.35);
+    border-top-color: var(--gold-foil, #c9a24b);
+    display: inline-block;
+    margin-right: 6px;
+    vertical-align: -2px;
+    animation: studio-spin 0.7s linear infinite;
+  }
+  @keyframes studio-spin {
+    to { transform: rotate(360deg); }
+  }
+</style>
+
+<div id="auth-screen" class="screen">
+  <div style="width:100%;max-width:26rem;">
+    <a href="storefront.html" class="auth-wordmark">Inkwell</a>
+
+    <div id="auth-session-card" class="auth-card auth-session-card" hidden>
+      <div class="auth-session-label">Signed in as</div>
+      <div id="auth-session-name" class="auth-session-name"></div>
+      <div id="auth-session-meta" class="auth-session-meta"></div>
+      <div class="auth-session-actions">
+        <button type="button" id="auth-session-continue" class="btn btn-primary">Continue to Inkwell</button>
+        <button type="button" id="auth-session-signout" class="btn btn-outline">Sign Out</button>
+      </div>
+    </div>
+
+    <!-- Writer-Studio.dc.html lines 68-78: cream "Welcome back" sign-in-only
+         card -- no sign-up tab/role-picker here on purpose. New writer
+         accounts are created from the storefront's reader/writer role
+         picker (web/storefront.html), which hands off to this page after
+         signup; this card only ever needs to sign an existing account in. -->
+    <div id="auth-form-card" class="auth-card auth-card-cream">
+      <div class="auth-cream-headline">Welcome back</div>
+      <div class="auth-cream-subtitle">Sign in to keep writing.</div>
+      <form id="auth-form">
+        <label>
+          Email
+          <input type="email" id="auth-email" placeholder="you@example.com" required autocomplete="email" />
+        </label>
+        <label>
+          Password
+          <input type="password" id="auth-password" placeholder="••••••••" required autocomplete="current-password" minlength="6" />
+        </label>
+        <p id="auth-error" class="error" role="alert"></p>
+        <button type="submit" id="auth-submit" class="btn btn-primary auth-cream-submit">Enter Studio</button>
+      </form>
+    </div>
+
+    <footer class="legal-footer">
+      <a href="terms.html">Terms</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="refunds.html">Refunds</a>
+    </footer>
+  </div>
+</div>
+
+<div id="onboarding-screen" class="screen" hidden>
+  <div class="auth-card">
+    <h1 class="brand">Start your first manuscript</h1>
+    <form id="new-manuscript-form">
+      <label>
+        Title
+        <input type="text" id="manuscript-title" required />
+      </label>
+      <label>
+        Genre <span class="optional">(optional)</span>
+        <input type="text" id="manuscript-genre" placeholder="e.g. serial fantasy" />
+      </label>
+      <label>
+        Premise <span class="optional">(optional)</span>
+        <textarea id="manuscript-premise" rows="3"></textarea>
+      </label>
+      <button type="submit" class="btn btn-primary">Create manuscript</button>
+      <button type="button" id="onboarding-cancel" class="link-button" hidden>Cancel</button>
+    </form>
+  </div>
+</div>
+
+<div id="studio-screen" class="screen studio" hidden>
+  <header class="studio-header">
+    <div class="header-left">
+      <a href="storefront.html" class="brand-mark">Inkwell</a>
+      <div class="header-search">
+        <input type="text" placeholder="Search titles, authors, tags" />
+      </div>
+      <a href="index.html" class="header-studio-link">
+        <span class="header-studio-link-name">Inkwell Studios</span>
+        <span class="header-studio-link-tagline">a place where you can bring your stories to life using AI built for story writing</span>
+      </a>
+    </div>
+    <div class="header-right">
+      <a href="storefront.html" class="link-button pill">Browse</a>
+      <a href="arena.html" class="link-button pill">Arena</a>
+      <span class="link-button pill pill-active">Write Studio</span>
+    </div>
+  </header>
+  <p id="billing-banner" class="status-banner" hidden></p>
+  <!-- payout-status / connect-payouts / tier-badge / sign-out removed from the
+       header per Writer-Studio.dc.html (lines 36-65) -- the mockup's nav row
+       only has Browse / Arena / Write Studio / Theme. Real functionality
+       (Stripe Connect onboarding, payout status, tier display, sign out) has
+       no other Studio entry point right now; sign-out is still reachable via
+       the auth screen's "Signed in as" card (index.html) or the storefront
+       header, and tier is shown in the sidebar pill (see #sidebar-tier). Flagged
+       in the handoff summary as a real functional gap, not silently dropped. -->
+  <div id="manuscript-tabs" class="manuscript-tabs"></div>
+
+  <nav class="view-tabs" role="tablist">
+    <button class="view-tab active" data-view="conceive" role="tab">Start Here</button>
+    <button class="view-tab" data-view="draft" role="tab">Draft</button>
+    <button class="view-tab" data-view="polish" role="tab">Polish</button>
+    <button class="view-tab" data-view="publish" role="tab">Publish</button>
+  </nav>
+  <p id="view-hint" class="view-hint"></p>
+
+  <div class="studio-body">
+    <aside id="chapter-sidebar" class="chapter-sidebar">
+      <!-- Writer-Studio.dc.html lines 89-92 show a static cover slot with no
+           upload affordance -- that was a real functional gap (covers.sql
+           migrations provisioned the storage bucket with nothing in the UI
+           to use it). Added back here as a plain button beneath the slot
+           rather than an overlay on the image/placeholder, since a hover-only
+           overlay is invisible on touch devices and this sidebar has room. -->
+      <div class="cover-panel">
+        <img id="cover-preview" class="cover-preview" alt="Manuscript cover" hidden />
+        <p id="cover-placeholder" class="cover-placeholder">Cover</p>
+        <input type="file" id="cover-file-input" accept="image/jpeg,image/png,image/webp,image/gif" hidden />
+        <button type="button" id="cover-upload-btn" class="dashed-btn cover-upload-btn">Upload cover</button>
+        <p id="cover-upload-error" class="error cover-upload-error" role="alert" hidden></p>
+      </div>
+
+      <div class="sidebar-meta">
+        <div id="sidebar-title" class="sidebar-title"></div>
+        <div id="sidebar-author" class="sidebar-author"></div>
+        <div id="sidebar-tier" class="sidebar-tier-pill"></div>
+      </div>
+
+      <div class="chapters-panel">
+        <h2>Chapters</h2>
+        <select id="chapter-block-select" class="chapter-block-select" hidden></select>
+        <ul id="chapter-sidebar-list"></ul>
+        <button type="button" id="new-chapter-btn" class="dashed-btn">+ New chapter</button>
+      </div>
+
+      <!-- Writer-Studio.dc.html lines 89-116: the sidebar ends with the
+           chapters panel -- no Content Rating panel. CLAUDE.md's "ContentRating
+           must run before PublishChapter can succeed" is still enforced
+           server-side by the publish tool; a writer now sets/edits a rating by
+           asking the collaborator (e.g. in Polish or Publish), same as the
+           mockup's chat-first flow, rather than through a standalone form here. -->
+    </aside>
+
+    <section id="main-pane" class="main-pane">
+      <!-- Start Here (Conceive): genre tags + 6-box story bible -->
+      <div id="conceive-view" class="tab-panel">
+        <div class="card">
+          <div class="card-head-row">
+            <div class="card-title">Genre tags</div>
+            <div id="tag-count" class="mono-note"></div>
+          </div>
+          <p class="card-help">Pick up to five, in order of importance — the first tag is the one readers find you by, and the order you choose them in is the order they appear on your Browse listing. When you publish, these five travel to Browse with your cover and title.</p>
+          <div id="selected-tags" class="selected-tags"></div>
+          <div id="tag-groups" class="tag-groups"></div>
+        </div>
+
+        <h3 class="section-title">Story bible</h3>
+        <p class="section-help">Write in each box, or ask the collaborator on the right and drop its answers straight in. Click a box first to choose where the text lands.</p>
+        <div id="bible-grid" class="bible-grid"></div>
+      </div>
+
+      <!-- Draft: brief + generate + numbered-line editor + assists -->
+      <div id="draft-view" class="tab-panel" hidden>
+        <div class="card brief-card">
+          <label class="field-label" for="brief-input">Brief for this chapter — optional, your agent already knows the story bible</label>
+          <div class="brief-row">
+            <input id="brief-input" type="text" placeholder="A line or two — e.g. Kessa confronts Rowe at the stones." />
+            <button type="button" id="generate-chapter-btn" class="btn btn-primary">Generate chapter</button>
+          </div>
+        </div>
+
+        <p id="draft-empty" class="manuscript-empty">Pick a chapter in the sidebar, or start a new one, to draft here.</p>
+
+        <div id="draft-open" hidden>
+          <div class="draft-head">
+            <h3 id="draft-chapter-title" class="draft-chapter-title"></h3>
+            <div id="draft-word-label" class="mono-note"></div>
+          </div>
+          <div class="word-budget-bar"><div id="word-budget-fill" class="word-budget-fill"></div></div>
+          <p id="manuscript-conflict" class="manuscript-conflict" hidden></p>
+
+          <p id="mood-label" class="mood-label"></p>
+          <div id="manuscript-editor-lines" class="line-editor"></div>
+          <p class="line-editor-note">Each row is one line. Edit directly, or ask your agent to rewrite just that row — it flows from the line above and into the line below rather than touching the rest of the chapter.</p>
+
+          <!-- Writer-Studio.dc.html lines 208-211: the line editor goes
+               straight to "Ask your agent" -- no Save button, Rating link, or
+               save-state indicator in the mockup (its onInput patches local
+               state directly, with no separate persistence step to surface).
+               To keep real saving working without that row, edits now autosave
+               (debounced) instead of requiring an explicit click -- see
+               scheduleAutosave() in app.js. #manuscript-state is kept in the
+               DOM (still updated by JS) but visually hidden, for anyone
+               debugging via devtools; it renders nothing in normal use. -->
+          <span id="manuscript-state" class="manuscript-state" hidden></span>
+
+          <h4 class="section-title">Ask your agent</h4>
+          <div id="assist-cards" class="assist-cards"></div>
+          <p class="assist-note">Each ask uses one pass of your plan's generation budget. To keep chapters affordable, agents work from your latest edit rather than starting over — tell them what to fix instead of re-running from scratch.</p>
+        </div>
+      </div>
+
+      <!-- Polish: 3 agent cards + flag cards, backed by ConsistencyCheck/PolishPass -->
+      <div id="polish-view" class="tab-panel" hidden>
+        <div class="agent-cards">
+          <div class="card agent-card">
+            <div class="agent-name">Continuity Agent</div>
+            <div class="agent-checks">reads your whole bible</div>
+            <div class="agent-what">Checks names, places, powers and timelines against the bible and earlier chapters. If a character's eyes change colour or someone knows a secret too early, it flags it here.</div>
+          </div>
+          <div class="card agent-card">
+            <div class="agent-name">Line Editor</div>
+            <div class="agent-checks">reads this chapter</div>
+            <div class="agent-what">Tightens sentences, cuts repetition and keeps your voice steady. It suggests — it never rewrites the chapter behind your back.</div>
+          </div>
+          <div class="card agent-card">
+            <div class="agent-name">Proofreader</div>
+            <div class="agent-checks">reads this chapter</div>
+            <div class="agent-what">Spelling, grammar and punctuation only. It never changes meaning, and it leaves dialect and deliberate style alone.</div>
+          </div>
+        </div>
+        <div class="card-head-row">
+          <h3 class="section-title" style="margin:0;">Flags on this chapter</h3>
+          <span id="flag-count" class="mono-note"></span>
+        </div>
+        <div id="flag-cards"></div>
+      </div>
+
+      <!-- Publish: release form + checklist + browse preview, wired to PublishChapter -->
+      <div id="publish-view" class="tab-panel" hidden>
+        <div class="publish-grid">
+          <div class="publish-main">
+            <!-- Writer-Studio.dc.html's nav row has no Connect-onboarding
+                 affordance (see index.html's header comment near
+                 #manuscript-tabs), and that meant there was genuinely no
+                 Studio entry point for it at all -- a real gap, not a
+                 mockup-fidelity choice, since without onboarding
+                 stripe_connect_account_id never gets set and every unlock/
+                 donation for this writer's books 409s server-side (see
+                 src/routes/stripe.ts's /connect/onboard and /connect/status).
+                 Writer-level, not chapter-level, so it renders regardless of
+                 which chapter (if any) is open -- placed first in Publish
+                 since that's the moment paywall_tier and getting paid are
+                 already on the writer's mind. -->
+            <div class="card">
+              <div class="card-title">Payouts</div>
+              <p class="card-help" id="payout-status">Checking payout status…</p>
+              <button type="button" id="payout-setup-btn" class="btn btn-outline" hidden>Set up payouts</button>
+            </div>
+
+            <!-- Writer-Studio.dc.html lines 264-269: editable chapter title +
+                 author's note. #publish-chapter-title persists on blur via
+                 saveChapterMeta() in app.js (new chapters.author_note column,
+                 draft migration 0028 -- not applied). -->
+            <div class="card">
+              <div class="card-title">Chapter details</div>
+              <label class="field-label" for="publish-chapter-title">Chapter title</label>
+              <input type="text" id="publish-chapter-title" style="margin-bottom:16px;" />
+              <label class="field-label" for="publish-author-note">Author's note <span class="optional">— shown under the chapter, optional</span></label>
+              <textarea id="publish-author-note" rows="3" placeholder="A line to your readers."></textarea>
+            </div>
+
+            <!-- Writer-Studio.dc.html lines 271-292: Visibility radios + Go
+                 live date + Available to select. The mockup's wording here
+                 (Fountain Pen and above / Manuscript and above / Folio only)
+                 implied paywall_tier gates access by *subscription tier* --
+                 it never did. reader_can_access_chapter() (migrations 0010/
+                 0011) and spend_coins_to_unlock() (0021) both only ever check
+                 paywall_tier = 'free' vs anything else; a reader's own
+                 subscription tier is never compared against it anywhere.
+                 Access beyond "free" always comes from a completed unlock
+                 (Stripe, price set at purchase time, or a flat-cost coin
+                 spend) -- never from which of Quill/Folio/Imprint/Dynasty the
+                 reader happens to be subscribed to. Collapsed to the two
+                 states the backend actually implements instead of five that
+                 silently behaved identically past the first. The mockup had
+                 no Arena-submission control in this
+                 card at all -- added back below (arena-submit-checkbox) since
+                 there was previously no other Studio entry point to submit a
+                 chapter to the Arena, flagged in the handoff summary as a real
+                 functional gap. -->
+            <div class="card">
+              <div class="card-title">Release</div>
+              <div class="release-grid">
+                <div>
+                  <div class="field-label">Visibility</div>
+                  <label class="radio-row"><input type="radio" name="publish-visibility" id="publish-visibility-draft" checked /> Draft — only you</label>
+                  <label class="radio-row"><input type="radio" name="publish-visibility" id="publish-visibility-live" /> Published — live on Browse</label>
+                  <!-- Bracket is never a free choice here -- PublishChapter
+                       (src/lib/tools/publishChapter.ts) recomputes it from the
+                       manuscript's real age and refuses a mismatch, so the
+                       checkbox only toggles whether to submit at all; which
+                       bracket is shown read-only next to it (#arena-bracket-note),
+                       computed the same way (age < 90 days = Rising Stars) so a
+                       writer never sees a promise the tool would then reject. -->
+                  <label class="radio-row" style="margin-top:14px;">
+                    <input type="checkbox" id="arena-submit-checkbox" /> Submit to Arena
+                  </label>
+                  <p id="arena-bracket-note" class="card-help" style="margin:2px 0 0 24px;"></p>
+                </div>
+                <div>
+                  <div class="field-label">Go live</div>
+                  <input type="date" id="publish-go-live" style="margin-bottom:10px;" />
+                  <div class="field-label">Available to</div>
+                  <select id="paywall-tier-select">
+                    <option value="free">All readers — free</option>
+                    <option value="paid">Requires an unlock purchase</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- CLAUDE.md's non-negotiable rail: PublishChapter refuses to publish
+                 a chapter with no confirmed content_ratings row. ContentRating
+                 (the AI tool) only ever suggests a rating in chat -- it
+                 deliberately never persists one, so an AI suggestion can't
+                 silently clear a legal compliance check. This card is the real
+                 write path: ask the collaborator for a suggestion in chat, then
+                 set it here and confirm -- that confirm is what actually opens
+                 the publish gate. -->
+            <div class="card">
+              <div class="card-title">Content rating</div>
+              <p class="card-help" id="rating-status">No rating confirmed yet for this chapter.</p>
+              <label class="field-label" for="rating-age-select">Age rating</label>
+              <select id="rating-age-select" style="margin-bottom:10px;">
+                <option value="G">G — General Audiences</option>
+                <option value="PG">PG</option>
+                <option value="PG-13">PG-13</option>
+                <option value="R">R</option>
+                <option value="18+">18+</option>
+              </select>
+              <label class="field-label" for="rating-warnings-input">Content warnings <span class="optional">— comma-separated, leave blank if none</span></label>
+              <input type="text" id="rating-warnings-input" placeholder="e.g. graphic violence, on-page sexual content" style="margin-bottom:10px;" />
+              <button type="button" id="confirm-rating-btn" class="btn btn-outline">Confirm rating</button>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Before you publish</div>
+              <p class="card-help">Nothing here blocks you — it's what your agents checked.</p>
+              <ul id="publish-checklist" class="checklist"></ul>
+            </div>
+
+            <div class="publish-btn-row">
+              <button type="button" id="publish-chapter-btn" class="btn btn-primary">Publish chapter</button>
+              <a href="storefront.html" class="link-button pill">Preview on Browse</a>
+            </div>
+            <p id="publish-status" class="card-help"></p>
+          </div>
+
+          <div class="card browse-preview-card">
+            <div class="browse-preview-label">Browse listing preview</div>
+            <div id="preview-title" class="draft-chapter-title"></div>
+            <div id="preview-author" class="sidebar-author"></div>
+            <div id="preview-tags" class="selected-tags" style="margin-top:10px;"></div>
+            <p class="card-help">Your cover, title and these tags are what readers see on Browse. Tags come from Start Here — reorder them there.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id="studio-main" class="studio-main">
+      <div class="chat-head">
+        <div id="chat-head-info">
+          <div class="chat-title">AI Collaborator</div>
+          <div id="chat-helping-with" class="chat-subtitle"></div>
+        </div>
+        <!-- Writer-Studio.dc.html lines 328-357: '>'/'<' toggle shrinks the
+             panel from 300px to a 58px rail (chatWidth in mockup state). -->
+        <button type="button" id="chat-toggle" class="chat-toggle-btn" aria-label="Collapse AI Collaborator panel">&rsaquo;</button>
+      </div>
+      <main id="chat-log" class="chat-log" aria-live="polite"></main>
+      <!-- Writer-Studio.dc.html lines 170/347: chat-hint is shown only while
+           Start Here is the active tab, reminding the writer that "Add to
+           <box>" lands wherever they last clicked in the story bible grid. -->
+      <p id="chat-hint" class="card-help" style="padding:0 14px 8px;" hidden>Click a bible box to choose where the text lands.</p>
+
+      <form id="composer-form" class="composer">
+        <input id="composer-input" type="text" placeholder="Ask your collaborator..." required />
+        <button type="submit" id="composer-send" class="composer-send-btn">Send</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script type="module" src="app.js"></script>
+<script type="module">
+  import { initThemePicker } from './theme.js';
+  initThemePicker();
+</script>

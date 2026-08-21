@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word Ladder Duel</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Word Ladder <span class="accent">Duel</span></h1>
+    <p class="subtitle">Change one letter at a time to climb from START to TARGET.</p>
+  </header>
+
+  <div class="controls">
+    <label class="difficulty">
+      Difficulty
+      <select id="difficulty">
+        <option value="easy">Easy (3–4 steps)</option>
+        <option value="medium" selected>Medium (5 steps)</option>
+        <option value="hard">Hard (6+ steps)</option>
+      </select>
+    </label>
+    <button id="newGameBtn" class="btn primary">New Game</button>
+    <button id="hintBtn" class="btn">Hint</button>
+    <button id="undoBtn" class="btn">Undo</button>
+  </div>
+
+  <div class="board">
+    <div class="targets">
+      <div class="word-tag start">
+        <span class="tag-label">Start</span>
+        <span id="startWord" class="tag-word">----</span>
+      </div>
+      <div class="arrow">&#8595;</div>
+      <div class="word-tag end">
+        <span class="tag-label">Target</span>
+        <span id="targetWord" class="tag-word">----</span>
+      </div>
+    </div>
+
+    <div id="ladder" class="ladder"></div>
+
+    <form id="guessForm" class="guess-form" autocomplete="off">
+      <input id="guessInput" type="text" maxlength="4" placeholder="type next word" autocomplete="off" spellcheck="false">
+      <button type="submit" class="btn primary">Submit</button>
+    </form>
+    <p id="message" class="message"></p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><span class="stat-label">Moves</span><span id="movesStat" class="stat-value">0</span></div>
+    <div class="stat"><span class="stat-label">Par</span><span id="parStat" class="stat-value">?</span></div>
+    <div class="stat"><span class="stat-label">Time</span><span id="timeStat" class="stat-value">0:00</span></div>
+  </div>
+</div>
+
+<div id="winOverlay" class="overlay hidden">
+  <div class="win-card">
+    <h2>Solved!</h2>
+    <p id="winSummary"></p>
+    <button id="playAgainBtn" class="btn primary">Play Again</button>
+  </div>
+</div>
+
+<script src="words.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

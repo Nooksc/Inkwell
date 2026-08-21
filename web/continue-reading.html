@@ -1,0 +1,48 @@
+<meta charset="UTF-8" />
+<title>Inkwell — Continue Reading</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,900;1,400&family=Literata:opsz,wght@7..72,400;7..72,500&family=Courier+Prime:wght@400;700&family=Public+Sans:wght@400;500;600;700&display=swap"
+  rel="stylesheet"
+/>
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="storefront.css" />
+
+<div class="storefront">
+  <header class="storefront-header">
+    <div class="header-left">
+      <a href="storefront.html" class="brand-mark">Inkwell</a>
+    </div>
+    <div class="header-center">
+      <input type="search" id="search-input" placeholder="Search titles, authors, tags" />
+    </div>
+    <a href="index.html" class="header-tagline">
+      <span class="header-tagline-title">Inkwell Studios</span>
+      <span class="header-tagline-sub">a place where you can bring your stories to life using AI built for story writing</span>
+    </a>
+    <nav class="header-right">
+      <a href="storefront.html" class="nav-pill">Browse</a>
+      <a href="arena.html" class="nav-pill">Arena</a>
+      <a href="index.html" class="nav-pill">Write Studio</a>
+      <a href="account.html" class="nav-pill nav-pill-signin">Sign In</a>
+    </nav>
+  </header>
+
+  <main class="shelf-page-main">
+    <a href="storefront.html" class="shelf-page-back">&larr; Back to Browse</a>
+    <div class="shelf-page-header has-subhead">
+      <h1>Continue Reading</h1>
+    </div>
+    <p class="shelf-page-subhead">Inkwell remembers exactly where you left off in every series.</p>
+    <div id="page-container"></div>
+  </main>
+</div>
+
+<script src="config.js"></script>
+<script type="module" src="continue-reading.js"></script>
+<script type="module">
+  import { initThemePicker } from './theme.js';
+  initThemePicker();
+</script>

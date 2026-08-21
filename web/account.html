@@ -1,0 +1,84 @@
+<meta charset="UTF-8" />
+<title>Inkwell — Account</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,900;1,400&family=Literata:opsz,wght@7..72,400;7..72,500&family=Courier+Prime:wght@400;700&family=Public+Sans:wght@400;500;600;700&display=swap"
+  rel="stylesheet"
+/>
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="storefront.css" />
+
+<div id="account-screen" class="screen">
+  <div style="width:100%;max-width:26rem;">
+    <a href="storefront.html" class="auth-wordmark">Inkwell</a>
+
+    <!-- Shown instead of the login/signup card whenever a Supabase session
+         already exists on load (e.g. this tab was left open, or sign-in
+         completed on another tab) -- same "Signed in as" pattern as the
+         Studio's own auth screen (app.js#showSessionCard) and the
+         storefront's inline reader-auth-panel (storefront.js#showSessionCard). -->
+    <div id="account-session-card" class="auth-card auth-session-card" hidden>
+      <div class="auth-session-label">Signed in as</div>
+      <div id="account-session-name" class="auth-session-name"></div>
+      <div id="account-session-meta" class="auth-session-meta"></div>
+      <div class="auth-session-actions">
+        <a id="account-session-continue" href="storefront.html" class="btn btn-primary">Continue to Inkwell</a>
+        <button type="button" id="account-session-signout" class="btn btn-outline">Sign Out</button>
+      </div>
+    </div>
+
+    <div id="account-form-card" class="auth-card">
+      <div class="auth-tabs" role="tablist">
+        <button type="button" id="account-tab-signin" class="auth-tab active" role="tab" aria-selected="true">Log In</button>
+        <button type="button" id="account-tab-signup" class="auth-tab" role="tab" aria-selected="false">Sign Up</button>
+      </div>
+      <form id="account-form">
+        <label id="account-name-field" class="signup-only" hidden>
+          Display name
+          <input type="text" id="account-name" placeholder="Jordan A." autocomplete="name" />
+        </label>
+        <label>
+          Email
+          <input type="email" id="account-email" placeholder="you@example.com" required autocomplete="email" />
+        </label>
+        <label>
+          Password
+          <input type="password" id="account-password" placeholder="••••••••" required minlength="6" autocomplete="current-password" />
+        </label>
+        <label id="account-confirm-field" class="signup-only" hidden>
+          Confirm password
+          <input type="password" id="account-confirm" placeholder="Repeat password" autocomplete="new-password" />
+        </label>
+        <div id="account-role-picker" class="role-picker signup-only" hidden>
+          <button type="button" id="account-role-reader" class="role-option active" data-role="reader">I'm a Reader</button>
+          <button type="button" id="account-role-writer" class="role-option" data-role="writer">I'm a Writer</button>
+        </div>
+        <p id="account-error" class="error" role="alert"></p>
+        <button type="submit" id="account-submit" class="btn btn-primary">Log In</button>
+        <p style="text-align:center;margin:0.6rem 0 0;">
+          <button type="button" id="account-forgot-link" class="link-button" style="font-size:0.8rem;margin:0;">Forgot password?</button>
+        </p>
+        <p id="account-forgot-note" class="auth-note" hidden>
+          If an account exists for that email, a reset link is on its way via Supabase Auth — check your inbox.
+        </p>
+      </form>
+    </div>
+
+    <p class="auth-back-link"><a href="storefront.html">&larr; Back to Browse</a></p>
+  </div>
+</div>
+
+<footer class="legal-footer">
+  <a href="terms.html">Terms</a>
+  <a href="privacy.html">Privacy</a>
+  <a href="refunds.html">Refunds</a>
+</footer>
+
+<script src="config.js"></script>
+<script type="module" src="account.js"></script>
+<script type="module">
+  import { initThemePicker } from './theme.js';
+  initThemePicker();
+</script>

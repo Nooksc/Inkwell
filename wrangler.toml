@@ -1,0 +1,34 @@
+name = "inkwell-api"
+main = "src/index.ts"
+compatibility_date = "2026-07-28"
+compatibility_flags = ["nodejs_compat"]
+
+[observability]
+enabled = true
+
+[vars]
+APP_BASE_URL = "https://inkwell-studio.puninuku.workers.dev"
+RATE_LIMIT_QUILL_MONTHLY = "150"
+RATE_LIMIT_FOLIO_MONTHLY = "300"
+RATE_LIMIT_IMPRINT_MONTHLY = "600"
+RATE_LIMIT_DYNASTY_MONTHLY = "1200"
+MONTHLY_SPEND_CAP_USD = "500"
+# Reader agent: free to readers, so bounded by a flat daily cap per reader plus a
+# platform-wide monthly ceiling rather than by tier.
+RATE_LIMIT_READER_DAILY = "10"
+READER_MONTHLY_SPEND_CAP_USD = "50"
+
+# Recurring Price ids for the four subscription tiers, from the Stripe
+# Dashboard's Products catalogue -- not secrets (Price ids carry no purchasing
+# power on their own), so plain vars here rather than `wrangler secret put`.
+# Filled in once the real Products/Prices exist in Stripe.
+STRIPE_PRICE_QUILL = "price_1U64hQCDjWAZQ7dx6ewWrXxs"
+STRIPE_PRICE_FOLIO = "price_1U64iCCDjWAZQ7dx7tBiunmG"
+STRIPE_PRICE_IMPRINT = "price_1U64iuCDjWAZQ7dxG3UvSWOT"
+STRIPE_PRICE_DYNASTY = "price_1U64jbCDjWAZQ7dxmHYPPJ8Z"
+
+# Secrets — set with `wrangler secret put <NAME>`, never written here:
+# ANTHROPIC_API_KEY, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY,
+# STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, STRIPE_CONNECT_CLIENT_ID (unused
+# by the current Express + Account Links flow, kept for parity with
+# .env.example in case an OAuth-based Connect flow is added later)

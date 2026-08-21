@@ -1,0 +1,122 @@
+/* Shared layout for the three static legal pages (terms/privacy/refunds).
+   Deliberately not storefront.css/book.css -- these pages have no shelves,
+   no auth, no JS at all, just a reading column, so a small dedicated
+   stylesheet is simpler than pulling in the storefront's full nav/card/auth
+   rule set for three unstyled needs. */
+
+body {
+  font-family: var(--font-ui);
+}
+
+.legal-header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 14px 32px;
+  background: var(--midnight-ink-raised);
+  border-bottom: 1px solid var(--ink-border);
+}
+
+.legal-brand {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 22px;
+  color: var(--ink-text);
+  text-decoration: none;
+}
+
+.legal-nav {
+  margin-left: auto;
+  display: flex;
+  gap: 10px;
+}
+
+.legal-nav a {
+  color: var(--ink-text-dim);
+  text-decoration: none;
+  font-size: 0.85rem;
+}
+
+.legal-nav a:hover {
+  color: var(--ink-text);
+}
+
+.legal-main {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 40px 24px 90px;
+}
+
+.legal-title {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 2rem;
+  color: var(--ink-text);
+  margin: 0 0 6px;
+}
+
+.legal-updated {
+  font-size: 0.8rem;
+  color: var(--ink-text-dim);
+  margin: 0 0 24px;
+}
+
+/* Not a cookie-banner-style dismissible thing -- this is a standing,
+   permanent disclosure (Phase 7 of docs/build-plan.md is explicitly
+   unchecked: ABN registration, ACL/AUSTRAC review, and Arena chance-element
+   review haven't happened yet). CLAUDE.md is explicit that legal
+   self-adjudication isn't something to do silently, so this stays visible
+   on the page itself, not just mentioned once in a chat reply that scrolls
+   away. */
+.legal-draft-notice {
+  background: color-mix(in srgb, var(--red-pencil) 12%, var(--midnight-ink-raised));
+  border: 1px solid var(--red-pencil);
+  border-radius: 0.5rem;
+  padding: 14px 18px;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--ink-text);
+  margin-bottom: 32px;
+}
+
+.legal-body h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.25rem;
+  color: var(--ink-text);
+  margin: 32px 0 10px;
+}
+
+.legal-body h2:first-of-type {
+  margin-top: 0;
+}
+
+.legal-body p,
+.legal-body li {
+  font-size: 0.92rem;
+  line-height: 1.7;
+  color: var(--ink-text-dim);
+}
+
+.legal-body strong {
+  color: var(--ink-text);
+}
+
+.legal-body ul {
+  margin: 8px 0;
+  padding-left: 1.4rem;
+}
+
+.legal-body a {
+  color: var(--gold-foil-light);
+}
+
+.legal-placeholder {
+  color: var(--gold-foil-light);
+  font-style: italic;
+}
+
+/* Reused on storefront.html/index.html/account.html -- see the
+   .site-footer comment in style.css for why this lives there instead of
+   here (it's shared across pages that already load style.css but not
+   necessarily legal.css). */

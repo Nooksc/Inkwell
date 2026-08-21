@@ -1,0 +1,9 @@
+# Build/deploy tooling -- not part of the served site. wrangler deploy
+# uploads everything under web/ as public static assets by default (see
+# wrangler.jsonc's assets.directory: "./"), so anything added here for
+# tooling purposes (predeploy checks, npm scripts) needs an explicit
+# exclusion or it ships as a publicly-fetchable file.
+package.json
+package-lock.json
+node_modules
+predeploy-check.mjs

@@ -1,0 +1,115 @@
+<meta charset="UTF-8" />
+<title>Inkwell — Privacy Policy</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,900;1,400&family=Public+Sans:wght@400;500;600;700&display=swap"
+  rel="stylesheet"
+/>
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="legal.css" />
+
+<header class="legal-header">
+  <a href="storefront.html" class="legal-brand">Inkwell</a>
+  <nav class="legal-nav">
+    <a href="storefront.html">Browse</a>
+    <a href="terms.html">Terms</a>
+    <a href="privacy.html">Privacy</a>
+    <a href="refunds.html">Refunds</a>
+  </nav>
+</header>
+
+<main class="legal-main">
+  <h1 class="legal-title">Privacy Policy</h1>
+  <p class="legal-updated">Draft — last edited 2026-08-21</p>
+
+  <p class="legal-draft-notice">
+    <strong>This is a working draft, not a finished legal document.</strong> It hasn't yet been reviewed against the
+    Australian Privacy Act/Australian Privacy Principles (Phase 7 of the project's build plan is still open). Treat
+    it as an accurate description of what data Inkwell actually handles today, not as a compliance guarantee.
+  </p>
+
+  <div class="legal-body">
+    <h2>1. What Inkwell collects</h2>
+    <ul>
+      <li><strong>Account information</strong> — your email, display name, and password (your password is handled by Supabase Auth and never stored by Inkwell in readable form).</li>
+      <li><strong>Your writing</strong> — manuscripts, chapters, story bible entries, and anything you paste into the Lore Library.</li>
+      <li><strong>Chat messages</strong> — what you send to Inkwell's AI writing assistant, bookseller assistant, or publisher assistant.</li>
+      <li><strong>Activity data</strong> — reading progress, chapters you've unlocked, ratings/reviews you post, who you follow, and usage counters used for rate limiting and spend caps.</li>
+      <li><strong>Payment information</strong> — handled entirely by Stripe. Inkwell never receives or stores your card number; we receive only what Stripe reports back (e.g. that a payment succeeded, or your subscription tier).</li>
+      <li><strong>Local preferences</strong> — reading theme, font size, and similar display preferences, stored in your browser's local storage rather than on Inkwell's servers.</li>
+    </ul>
+
+    <h2>2. How Inkwell uses it</h2>
+    <p>
+      To operate the service: running the AI writing/reading tools, enforcing rate limits and spend caps, processing
+      payments and payouts, showing you your own reading/writing history, and moderating content that violates the
+      <a href="terms.html">Terms of Service</a>.
+    </p>
+
+    <h2>3. Who Inkwell shares data with</h2>
+    <ul>
+      <li><strong>Supabase</strong> — hosts Inkwell's database, authentication, and file storage (including cover images).</li>
+      <li><strong>Stripe</strong> — processes subscriptions, chapter unlocks, donations, and writer payouts (Stripe Connect Express).</li>
+      <li><strong>Anthropic</strong> — powers Inkwell's AI writing/reading tools. See the AI processing section below.</li>
+      <li><strong>Cloudflare</strong> — hosts and serves Inkwell's website and API.</li>
+    </ul>
+    <p>Inkwell does not sell your data, and does not share it with advertisers.</p>
+
+    <h2>4. AI processing</h2>
+    <p>
+      When you use an Inkwell AI tool — drafting, continuity checks, polish, content-rating suggestions, or the
+      storefront's reading assistant — the relevant manuscript content, story bible entries, or chat messages are
+      sent server-side to Anthropic's API to generate a response. Per Anthropic's stated API policy, this content is
+      not used to train Anthropic's models by default. Inkwell's own servers keep this content only as long as
+      needed to answer your request and to store the manuscript/chapter data you asked it to write or edit.
+    </p>
+
+    <h2>5. Data retention and deletion</h2>
+    <p>
+      Inkwell keeps your account and content for as long as your account is active. There's currently no self-service
+      "delete my account" button in the product — to request deletion of your account and associated data, contact
+      us (see below) and we'll action it manually.
+    </p>
+
+    <h2>6. Security</h2>
+    <p>
+      Data is protected primarily through Supabase's Row Level Security, which restricts a signed-in user's database
+      access to their own manuscripts, chapters, reading activity, and account rows. Traffic to Inkwell is encrypted
+      in transit.
+    </p>
+
+    <h2>7. Cookies and local storage</h2>
+    <p>
+      Inkwell uses your browser's local storage for display preferences (reading theme, font, measure) and to keep
+      you signed in between visits. There is no third-party advertising or tracking script on Inkwell.
+    </p>
+
+    <h2>8. Children's privacy</h2>
+    <p>
+      Inkwell is not directed at children under 13. Some content on Inkwell is rated for mature audiences and gated
+      by Inkwell's content-rating system; readers are responsible for confirming they meet the age requirement for
+      what they choose to read.
+    </p>
+
+    <h2>9. Your rights</h2>
+    <p>
+      You can ask Inkwell what personal information it holds about you, ask for corrections, or ask for deletion, by
+      contacting us below. <span class="legal-placeholder">[Formal Australian Privacy Principles rights language —
+      pending legal review.]</span>
+    </p>
+
+    <h2>10. Changes to this policy</h2>
+    <p>Inkwell may update this policy from time to time. Material changes will be noted on this page with an updated date.</p>
+
+    <h2>11. Contact</h2>
+    <p class="legal-placeholder">[support email — pending]</p>
+  </div>
+</main>
+
+<script src="config.js"></script>
+<script type="module">
+  import { initThemePicker } from './theme.js';
+  initThemePicker();
+</script>
